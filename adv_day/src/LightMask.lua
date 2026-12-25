@@ -22,6 +22,7 @@ local SHINES = {
   glass = function(r, g, b) return not isDark(r, g, b) and b - r >= LightMask.BLUE end,
 }
 SHINES.lamps, SHINES.small, SHINES.smallDark = SHINES.light, SHINES.light, SHINES.dark
+SHINES.wall = SHINES.glass
 LightMask.SHINES = SHINES
 
 -- "x,y,w,h x,y,w,h" as a list of { x, y, w, h }.
@@ -42,6 +43,7 @@ local function addRows(rows, kinds)
       row.parts[#row.parts + 1] = { boxes = LightMask.boxes(text), shines = SHINES[kind] }
       row.lamp = row.lamp or kind == "lamps"
       row.small = row.small or kind == "small" or kind == "smallDark"
+      row.wall = row.wall or kind == "wall"
       rows[mid] = row
     end
   end
@@ -107,7 +109,8 @@ end
 
 -- Fills `data`, as big as the tileset's atlas and clear, with what shines.
 -- Answers, by metatile, where: { x, y } its corner in the atlas, { cx, cy }
--- the middle of the light, and whether it is a `lamp`.
+-- the middle of the light, and whether it is a `lamp`, a `small` one or
+-- part of a `wall`.
 function LightMask.fill(data, tileset, rows)
   local places = {}
   for mid, row in pairs(rows) do
@@ -116,7 +119,9 @@ function LightMask.fill(data, tileset, rows)
       local x = slot % tileset.cols * LightMask.SIZE
       local y = math.floor(slot / tileset.cols) * LightMask.SIZE
       local cx, cy = lightOne(data, tileset, row, x, y)
-      if cx then places[mid] = { x = x, y = y, cx = cx, cy = cy, lamp = row.lamp, small = row.small } end
+      if cx then
+        places[mid] = { x = x, y = y, cx = cx, cy = cy, lamp = row.lamp, small = row.small, wall = row.wall }
+      end
     end
   end
   return places
