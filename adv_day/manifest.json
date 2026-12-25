@@ -1,0 +1,18 @@
+{
+  "id": "adv_day",
+  "name": "Advance Day",
+  "version": "0.1.0",
+  "github": "gpicart/adv-day",
+  "api": 3,
+  "game_version": ">=0.4.20",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["gen3"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": ["day_night"],
+  "permissions": ["engine_internals"],
+  "description": "Morning, day, evening and night for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen), on a clock of their own, picked per save on the ADVANCE DAY page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}
