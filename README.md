@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Morning, day, evening and night for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen).
 
-Work in progress: the clock and the colours of the map are there; the lights in the windows and the Pokemon of each hour are not yet. The plan is [docs/dev/day-night-plan.md](docs/dev/day-night-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: the clock, the colours of the map and the lights of Hoenn are there; the lights of Kanto are not yet. The Pokemon of each hour are [Advance Dex](https://github.com/gpicart/adv-dex)'s, which reads this clock. The plan is [docs/dev/day-night-plan.md](docs/dev/day-night-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 It needs gen1recomp 0.4.20 or later. It does the same as `day_night` (somekindawizard) in Hoenn: use one or the other.
 
@@ -16,6 +16,7 @@ OPTIONS has an ADVANCE DAY page, after BATTLE OPTIONS. Its values belong to the 
 | --- | --- | --- |
 | DAY LENGTH | 24 MIN / 72 MIN / 3 H / REAL | 72 MIN |
 | COLORS | OFF / ON | ON |
+| LIGHTS | OFF / ON | ON |
 
 ## The clock
 
@@ -34,6 +35,14 @@ With COLORS on, towns, routes and every other place under the sky take the colou
 - Rain, fog and the rest of the weather are coloured with the map.
 - It works with the engine's TILT. A render mod that draws the map itself gives it its own light.
 
+## The lights
+
+With LIGHTS on, the windows, the glass doors and the street lamps of Hoenn's towns and routes light up at 18:00 and go off at 4:00, little by little, with a glow round them.
+
+- They need COLORS on: over a map that stays in its day colours there is no night to light.
+- Whoever stands in front of a window covers it, and so do trees and roofs.
+- FireRed and LeafGreen have none yet.
+
 ## For other mods
 
     local day = mod.find("adv_day")
@@ -45,4 +54,4 @@ With COLORS on, towns, routes and every other place under the sky take the colou
       day.exports.length()    -- 24, 72, 180 (real minutes a day lasts) or "real"
     end
 
-`exports.setTime(hour, minute)` sets the clock (false on REAL), `exports.option(key)` and `exports.setOption(key, value)` read and set the options (`dayLength`: `"24"`, `"72"`, `"180"`, `"real"`; `colors`: `"off"`, `"on"`).
+`exports.setTime(hour, minute)` sets the clock (false on REAL), `exports.option(key)` and `exports.setOption(key, value)` read and set the options (`dayLength`: `"24"`, `"72"`, `"180"`, `"real"`; `colors` and `lights`: `"off"`, `"on"`).

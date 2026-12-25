@@ -83,6 +83,8 @@ return function(game)
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
     day = game.mods and game.mods.exports and game.mods.exports.adv_day
     if not check(day ~= nil, "adv_day loaded") then return end
+    -- Only the colour: the lights have their own driver.
+    day.setOption("lights", "off")
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     return check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end), "field reached")
   end

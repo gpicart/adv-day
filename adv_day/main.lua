@@ -9,12 +9,17 @@
 --     the day it is in (src/Parts.lua);
 --   * COLORS: the outdoor maps in the colour of the hour (src/Tint.lua,
 --     src/Sky.lua);
+--   * LIGHTS: Hoenn's windows and lamps at night (src/Lights.lua,
+--     src/LightMask.lua, src/LightPaint.lua, src/LightTiles.lua);
 --   * the hour on the START menu (src/StartHour.lua).
 --
 -- Other mods read the hour through `mod.find("adv_day").exports`: hour(),
 -- minute(), part(), isNight() and length().
 
-local MODULES = { "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour" }
+local MODULES = {
+  "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour",
+  "Lights", "LightMask", "LightPaint", "LightTiles",
+}
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -89,17 +94,32 @@ local function installClock(app)
   end
 end
 
-local function installColors(app)
+-- On an unpainted map, with COLORS off, lit windows would shine by day.
+local function newLights(app, parts)
+  local m = app.m
+  local newData = love.image.newImageData
+  return m.Lights.new({
+    Map = parts.Map, Tiles = parts.Tiles, Mask = m.LightMask, tiles = m.LightTiles,
+    graphics = love.graphics, newData = newData, paint = m.LightPaint.new(love.graphics, newData),
+    version = function() return app.playing.session().version end,
+    light = function()
+      if app.option("lights") == "off" or app.option("colors") == "off" or not app.playing.session() then return 0 end
+      return m.Lights.at(app.clock:seconds())
+    end,
+  })
+end
+
+local function installSky(app)
   local m = app.m
   local parts = engineParts({
     FieldView = "core.game3.field_view", FieldWeather = "core.game3.field_weather",
-    Map = "core.game3.map", Pipelines = "render.Pipelines",
+    Map = "core.game3.map", Pipelines = "render.Pipelines", Tiles = "core.game3.tileset_native",
   })
   if not parts then return end
   m.Sky.install(parts, love.graphics, function()
     if app.option("colors") == "off" or not app.playing.session() then return nil end
     return m.Tint.at(m.Parts.STARTS, app.clock:seconds())
-  end)
+  end, newLights(app, parts))
 end
 
 local function installStartHour(app)
@@ -137,7 +157,7 @@ return function(mod)
   local app = newApp(mod)
   installOptions(app)
   installClock(app)
-  installColors(app)
+  installSky(app)
   installStartHour(app)
   mod.exports = mod.exports or {}
   exportOptions(mod.exports, app)
