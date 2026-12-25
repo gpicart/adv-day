@@ -46,6 +46,14 @@ With LIGHTS on, the windows, the glass doors and the street lamps of the towns a
 
 MY LIGHT is the one you carry, in the five games and at the same hours: GLOW lights the ground round you, TORCH what is ahead of you. It needs COLORS on, not LIGHTS.
 
+## The bed
+
+A on the bed of your own room asks until when to sleep: MORNING (6:00), DAY (10:00) or NIGHT (20:00). It moves the hour and nothing else: it does not heal. With DAY LENGTH on REAL the bed does nothing, as in the game.
+
+## Espeon and Umbreon
+
+A friendly Eevee that gains a level becomes Umbreon at night (20:00 to 4:00) and Espeon the rest of the time, by the hour of the sky. FireRed and LeafGreen never did it, for want of a clock; there it still takes the National Dex, as for every species past 151. With DAY LENGTH on REAL, Ruby, Sapphire and Emerald keep the game's rule.
+
 ## For other mods
 
     local day = mod.find("adv_day")

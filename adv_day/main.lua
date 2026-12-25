@@ -13,7 +13,9 @@
 --     src/LightMask.lua, src/LightPaint.lua; the lists are
 --     src/LightTiles.lua and, for Kanto, src/KantoLightTiles.lua);
 --   * MY LIGHT: the one the player carries at night (src/PlayerLight.lua);
---   * the hour on the START menu (src/StartHour.lua).
+--   * the hour on the START menu (src/StartHour.lua);
+--   * Espeon and Umbreon by the hour (src/EvolutionHour.lua);
+--   * sleeping in the player's bed (src/Bed.lua).
 --
 -- Other mods read the hour through `mod.find("adv_day").exports`: hour(),
 -- minute(), part(), isNight() and length().
@@ -21,6 +23,7 @@
 local MODULES = {
   "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour",
   "Lights", "LightMask", "LightPaint", "LightTiles", "KantoLightTiles", "PlayerLight",
+  "EvolutionHour", "Bed",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -137,6 +140,33 @@ local function installStartHour(app)
   end)
 end
 
+-- With REAL, Ruby, Sapphire and Emerald keep the game's own rule.
+local function installEvolutions(app)
+  local parts = engineParts({ evolution = "core.game3.evolution", rtc = "core.game3.rtc" })
+  if not parts then return end
+  local enabled = parts.rtc.enabled
+  app.m.EvolutionHour.install(parts.evolution, parts.rtc, function()
+    local session = app.playing.session()
+    if not session or app.option("dayLength") == "real" and enabled(session) then return nil end
+    return app.m.Parts.at(app.clock:hour()) == "night"
+  end)
+end
+
+-- With REAL the hour cannot be moved: the bed stays the game's.
+local function installBed(app)
+  local parts = engineParts({
+    Field = "core.game3.field", Map = "core.game3.map", Player = "core.game3.player",
+    Runtime = "core.game3.runtime", Space = "core.game3.scripting.space",
+    Message = "ui.game3.message", Choice = "ui.game3.choice", Fade = "ui.game3.fade",
+  })
+  if not parts then return end
+  app.m.Bed.install(parts, function()
+    local session = app.playing.session()
+    if not session or app.option("dayLength") == "real" then return nil end
+    return session.gender or 0
+  end, function(hour) app.clock:setTime(hour, 0) end)
+end
+
 local function exportOptions(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
@@ -165,6 +195,8 @@ return function(mod)
   installClock(app)
   installSky(app)
   installStartHour(app)
+  installEvolutions(app)
+  installBed(app)
   mod.exports = mod.exports or {}
   exportOptions(mod.exports, app)
   exportClock(mod.exports, app)
