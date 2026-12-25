@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-25)
+
+The first release.
 
 - A clock of its own for the five games, kept in the save: morning, day, evening and night.
 - OPTIONS has an ADVANCE DAY page with DAY LENGTH: 24 MIN, 72 MIN, 3 H or REAL.
