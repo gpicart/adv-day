@@ -17,6 +17,8 @@ Settings.ROWS = {
     values = { { "24", "24 MIN" }, { "72", "72 MIN" }, { "180", "3 H" }, { "real", "REAL" } } },
   { key = "colors", label = "COLORS", default = "on", values = { { "off", "OFF" }, { "on", "ON" } } },
   { key = "lights", label = "LIGHTS", default = "on", values = { { "off", "OFF" }, { "on", "ON" } } },
+  { key = "myLight", label = "MY LIGHT", default = "glow",
+    values = { { "off", "OFF" }, { "glow", "GLOW" }, { "torch", "TORCH" } } },
 }
 
 -- The save bucket's keys are prefixed: the clock keeps its own state in the

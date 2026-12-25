@@ -17,6 +17,7 @@ OPTIONS has an ADVANCE DAY page, after BATTLE OPTIONS. Its values belong to the 
 | DAY LENGTH | 24 MIN / 72 MIN / 3 H / REAL | 72 MIN |
 | COLORS | OFF / ON | ON |
 | LIGHTS | OFF / ON | ON |
+| MY LIGHT | OFF / GLOW / TORCH | GLOW |
 
 ## The clock
 
@@ -43,6 +44,8 @@ With LIGHTS on, the windows, the glass doors and the street lamps of Hoenn's tow
 - Whoever stands in front of a window covers it, and so do trees and roofs.
 - FireRed and LeafGreen have none yet.
 
+MY LIGHT is the one you carry, in the five games and at the same hours: GLOW lights the ground round you, TORCH what is ahead of you. It needs COLORS on, not LIGHTS.
+
 ## For other mods
 
     local day = mod.find("adv_day")
@@ -54,4 +57,4 @@ With LIGHTS on, the windows, the glass doors and the street lamps of Hoenn's tow
       day.exports.length()    -- 24, 72, 180 (real minutes a day lasts) or "real"
     end
 
-`exports.setTime(hour, minute)` sets the clock (false on REAL), `exports.option(key)` and `exports.setOption(key, value)` read and set the options (`dayLength`: `"24"`, `"72"`, `"180"`, `"real"`; `colors` and `lights`: `"off"`, `"on"`).
+`exports.setTime(hour, minute)` sets the clock (false on REAL), `exports.option(key)` and `exports.setOption(key, value)` read and set the options (`dayLength`: `"24"`, `"72"`, `"180"`, `"real"`; `colors` and `lights`: `"off"`, `"on"`; `myLight`: `"off"`, `"glow"`, `"torch"`).

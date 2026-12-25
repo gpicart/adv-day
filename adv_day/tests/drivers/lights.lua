@@ -99,6 +99,8 @@ return function(game)
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
     day = game.mods and game.mods.exports and game.mods.exports.adv_day
     if not check(day ~= nil, "adv_day loaded") then return end
+    -- The player's own light has its own driver.
+    day.setOption("myLight", "off")
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end), "field reached") then
       return

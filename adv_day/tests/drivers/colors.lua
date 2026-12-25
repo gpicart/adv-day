@@ -85,6 +85,7 @@ return function(game)
     if not check(day ~= nil, "adv_day loaded") then return end
     -- Only the colour: the lights have their own driver.
     day.setOption("lights", "off")
+    day.setOption("myLight", "off")
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     return check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end), "field reached")
   end

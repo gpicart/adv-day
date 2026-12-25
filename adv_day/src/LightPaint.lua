@@ -4,13 +4,16 @@
 -- The scene is copied before the weather and the hour's colour.  A pixel of
 -- glass is lit only where that copy still shows it, so a person or a tree in
 -- front keeps it covered; the halo gives the ground back its own colours, a
--- little warmer.
+-- little warmer.  So does the light the player carries.
 local LightPaint = {}
 
 LightPaint.HALO = { 1.00, 0.74, 0.34 }
 -- Radius in pixels, strength, and how far below the light its middle is.
 LightPaint.WINDOW = { radius = 22, strength = 0.42, drop = 4, glass = { 1.00, 0.84, 0.46 } }
 LightPaint.LAMP = { radius = 44, strength = 0.72, drop = 6, glass = { 1.00, 0.95, 0.72 } }
+-- The player's light.
+LightPaint.CARRIED = { 1.00, 0.84, 0.55 }
+LightPaint.RADIUS = { glow = 52, torch = 104 }
 
 local GLASS = [[
 extern Image scene; extern vec2 size; extern float light;
@@ -30,9 +33,25 @@ vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
   return vec4(Texel(scene, sc / size).rgb * color.rgb * near, 1.0);
 }]]
 
+-- Round the player; the torch, a cone and a little light at their feet.
+local CARRIED = [[
+extern Image scene; extern vec2 size; extern float light; extern vec2 aim; extern float torch;
+float cone(vec2 at, float far) {
+  float ahead = smoothstep(0.80, 0.93, dot(at / max(far, 0.001), aim));
+  return ahead * smoothstep(0.02, 0.10, far) * pow(1.0 - far, 0.8) * 0.75;
+}
+vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
+  vec2 at = (tc - vec2(0.5)) * 2.0;
+  float far = length(at);
+  if (far >= 1.0) discard;
+  float near = pow(1.0 - far, 1.4) * 0.62;
+  if (torch > 0.5) near = max(cone(at, far), pow(max(0.0, 1.0 - far * 4.0), 1.5) * 0.5);
+  return vec4(Texel(scene, sc / size).rgb * color.rgb * near * light, 1.0);
+}]]
+
 local function kindOf(place) return place.lamp and LightPaint.LAMP or LightPaint.WINDOW end
 
--- Both shaders read the scene and how strong the light is.
+-- Every shader reads the scene and how strong the light is.
 local function send(shader, scene, light)
   shader:send("scene", scene)
   shader:send("size", { scene:getDimensions() })
@@ -42,12 +61,13 @@ end
 -- `graphics` is love.graphics, `newData` love.image.newImageData.
 function LightPaint.new(graphics, newData)
   local self = {}
-  local glass, halo, white, scene
+  local glass, halo, carried, white, scene
 
   -- A fresh canvas when the screen's size changed.
   local function prepare(w, h)
     if not glass then
       glass, halo = graphics.newShader(GLASS), graphics.newShader(HALO)
+      carried = graphics.newShader(CARRIED)
       white = graphics.newImage(newData(2, 2))
     end
     if scene and scene:getWidth() == w and scene:getHeight() == h then return end
@@ -91,15 +111,30 @@ function LightPaint.new(graphics, newData)
     end
   end
 
-  -- `cells` are { x, y, image, place } in the screen's pixels; `light` and
-  -- `glow` how strong the glass and the halo are, 0 to 1.
-  function self.draw(cells, light, glow)
+  local function beam(own)
+    local color, radius = LightPaint.CARRIED, LightPaint.RADIUS[own.mode]
+    if own.mode == "torch" then carried:send("aim", { own.dx, own.dy }) end
+    carried:send("torch", own.mode == "torch" and 1 or 0)
+    graphics.setShader(carried)
+    graphics.setBlendMode("add", "premultiplied")
+    graphics.setColor(color[1], color[2], color[3], 1)
+    graphics.draw(white, own.x - radius, own.y - radius, 0, radius, radius)
+  end
+
+  -- `cells` are { x, y, image, place } in the screen's pixels; `own` the
+  -- player's light (src/PlayerLight.lua), if any; `light` and `glow` how
+  -- strong the glass and what falls on the ground are, 0 to 1.
+  function self.draw(cells, own, light, glow)
     graphics.push("all")
     graphics.origin()
     graphics.setScissor()
     send(halo, scene, light * glow)
     send(glass, scene, light)
     halos(cells)
+    if own then
+      send(carried, scene, light * glow)
+      beam(own)
+    end
     panes(cells)
     graphics.pop()
   end

@@ -87,6 +87,7 @@ check(select(2, litBy("dark", 9)).lamp == false, "a window is no lamp")
 
 -- On the screen: a map of one lit tile at 5, 5.
 local strength, kept, drawn, session = 1, 0, nil, "emerald"
+local windows, own = true, nil
 local engineMap = {
   currentDef = function() return { mapType = 1 } end,
   worldMidAt = function(x, y) return x == 5 and y == 5 and 9 or 3, "general__x" end,
@@ -103,6 +104,7 @@ local function newLights()
     tiles = { hoenn = { general = { light = { [9] = "0,0,4,1" } } }, emerald = {}, ruby = {} },
     graphics = graphics, newData = function(w, h) return picture({}, w, h) end,
     paint = { keep = function() kept = kept + 1 end, draw = function(cells, ...) drawn = { cells, ... } end },
+    carried = { at = function() return own end }, windows = function() return windows end,
     version = function() return session end, light = function() return strength, 0.4 end,
   })
 end
@@ -115,13 +117,22 @@ local function frame(camX, camY)
 end
 local got = frame(30, 20)
 check(kept == 1 and #got[1] == 1 and got[1][1].x == 50 and got[1][1].y == 60, "the light at its place")
-check(got[2] == 1 and got[3] == 0.4, "with its strength and its halo's")
+check(got[2] == nil and got[3] == 1 and got[4] == 0.4, "with its strength and its halo's")
 check(got[1][1].image == frame(30, 20)[1][1].image, "a tileset's picture is made once")
 check(frame(16 * 8, 0) ~= nil and frame(16 * 9, 0) == nil, "three tiles off the screen still count, four do not")
 check(kept == 0, "no light: the scene is not copied")
+own = { mode = "glow" }
+got = frame(30, 20)
+check(#got[1] == 1 and got[2] == own, "the player's light with the windows'")
+windows = false
+got = frame(30, 20)
+check(#got[1] == 0 and got[2] == own and kept == 1, "LIGHTS off: the player's alone")
+own = nil
+check(frame(30, 20) == nil, "neither: nothing")
+windows, own = true, { mode = "glow" }
 strength = 0
 check(frame(30, 20) == nil and kept == 0, "by day nothing")
-strength = 1
+strength, own = 1, nil
 lights.after()
 check(kept == 0 and drawn == nil, "nothing without its before")
 session = "firered"
