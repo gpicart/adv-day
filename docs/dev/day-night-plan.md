@@ -7,7 +7,7 @@ Two parts that work alone and know each other:
 - **adv_day** (Advance Day), a new mod in this repository, with adv-dex's layout and harness (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20): the clock, the colours, the lights, the bed, and Eevee's evolutions by the hour.
 - **adv_dex**, in `gpicart/adv-dex`: which wild Pokemon come out at each hour, in the tables, the DexNav and the Pokedex.
 
-Status: approved 2026-12-25. Pull requests 1 to 5b done.
+Status: approved 2026-12-25. Pull requests 1 to 7 done.
 
 ## Decisions taken in the brainstorm
 
@@ -79,12 +79,12 @@ For other mods, `mod.find("adv_day").exports`:
 
 ## The bed (adv_day)
 
-A on the bed of the player's room: sleep until morning, day or night, as on Crystal. It does not heal. With REAL the bed stays the game's.
+A on the bed of the player's room: sleep until morning (6:00), day (10:00) or night (20:00), as on Crystal. It does not heal. With REAL the bed stays the game's.
 
 ## Espeon and Umbreon (adv_day)
 
 - FireRed and LeafGreen: the engine never lets Eevee evolve by friendship there, because it finds no clock. With adv_day it does: Umbreon at night, Espeon the rest of the time. adv_dex's Sun Stone and Moon Stone go on working.
-- Hoenn uses the same hours, those of the sky. The game's are noon to midnight and midnight to noon. With REAL the game's rule is left alone.
+- Hoenn uses the same hours, those of the sky. The game's are noon to midnight and midnight to noon. With REAL the game's rule is left alone; FireRed and LeafGreen have none, so there the real hour counts.
 - Where: `Evolution`'s hour, only while it checks an evolution.
 
 ## Wild Pokemon by the hour (adv_dex)
