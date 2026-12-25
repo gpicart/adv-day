@@ -22,6 +22,7 @@ OPTIONS has an ADVANCE DAY page, after BATTLE OPTIONS. Its values belong to the 
 - A day lasts DAY LENGTH in real time, and only moves while you play. The game's speed does not shorten it.
 - Morning starts at 4:00, day at 10:00, evening at 18:00 and night at 20:00.
 - A new game starts at 10:00. A save from before the mod starts at the real hour.
+- The START menu shows the hour.
 - REAL is the game's own clock in Ruby, Sapphire and Emerald (the one on the wall of your room), and the computer's in FireRed and LeafGreen, which have none.
 - Berries, tides and the daily events of Ruby, Sapphire and Emerald stay on the game's own clock. So, unless DAY LENGTH is REAL, the clock on the wall shows their hour and not the sky's.
 

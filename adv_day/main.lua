@@ -8,12 +8,13 @@
 --     (src/Clock.lua), or the real one (src/RealClock.lua), and the part of
 --     the day it is in (src/Parts.lua);
 --   * COLORS: the outdoor maps in the colour of the hour (src/Tint.lua,
---     src/Sky.lua).
+--     src/Sky.lua);
+--   * the hour on the START menu (src/StartHour.lua).
 --
 -- Other mods read the hour through `mod.find("adv_day").exports`: hour(),
 -- minute(), part(), isNight() and length().
 
-local MODULES = { "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky" }
+local MODULES = { "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour" }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -101,6 +102,15 @@ local function installColors(app)
   end)
 end
 
+local function installStartHour(app)
+  local parts = engineParts({ menu = "ui.game3.start_menu", window = "ui.game3.window" })
+  if not parts then return end
+  app.m.StartHour.install(parts.menu, parts.window, function()
+    if not app.playing.session() then return nil end
+    return app.clock:hour(), app.clock:minute()
+  end)
+end
+
 local function exportOptions(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
@@ -128,6 +138,7 @@ return function(mod)
   installOptions(app)
   installClock(app)
   installColors(app)
+  installStartHour(app)
   mod.exports = mod.exports or {}
   exportOptions(mod.exports, app)
   exportClock(mod.exports, app)

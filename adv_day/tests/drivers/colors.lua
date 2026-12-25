@@ -4,7 +4,8 @@
 --
 -- Goes to a town and compares the picture's average colour at noon with the
 -- one at each other hour: outdoors, with COLORS off, with the engine's TILT,
--- under a menu, in bad weather and indoors.  Leaves its pictures in SHOT_DIR.
+-- under a menu, in bad weather and indoors.  Also opens START with the
+-- hour, and with the Safari Zone's window above it.  Leaves its pictures in SHOT_DIR.
 -- Prints PASS/FAIL lines and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
@@ -102,10 +103,27 @@ return function(game)
     day.setOption("colors", "on")
   end
 
+  -- As in the Safari Zone, without walking there.
+  local function safari()
+    local StartMenu = require("src.ui.game3.start_menu")
+    local data = StartMenu._data
+    StartMenu._data = setmetatable({
+      extraWindow = function()
+        return { left = 1, top = 1, width = 9, height = 4, key = "gText_YesNo", vars = {} }
+      end,
+    }, { __index = data })
+    average("start-safari", 23)
+    StartMenu._data = data
+  end
+
   local function menu()
     U.tap(game, "start")
     U.wait(20)
     compare("menu", 23, PLAIN, { 0.78, 0.15, 0.15, 0.30 })
+    -- The window's paper is white, whatever is behind it.
+    local paper = average("start-hour", 23, { 0.045, 0.105, 0.03, 0.10 })
+    check(paper[1] > 0.8 and paper[2] > 0.8, ("the hour's window is there: %.2f"):format(paper[1]))
+    safari()
     U.tap(game, "b")
     U.wait(20)
   end
