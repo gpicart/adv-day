@@ -15,6 +15,7 @@ local Settings = {}
 Settings.ROWS = {
   { key = "dayLength", label = "DAY LENGTH", default = "72",
     values = { { "24", "24 MIN" }, { "72", "72 MIN" }, { "180", "3 H" }, { "real", "REAL" } } },
+  { key = "colors", label = "COLORS", default = "on", values = { { "off", "OFF" }, { "on", "ON" } } },
 }
 
 -- The save bucket's keys are prefixed: the clock keeps its own state in the

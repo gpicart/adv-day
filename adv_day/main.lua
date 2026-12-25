@@ -6,12 +6,15 @@
 --     bucket (src/Settings.lua);
 --   * the hour of the sky, kept in the save and moved by the time played
 --     (src/Clock.lua), or the real one (src/RealClock.lua), and the part of
---     the day it is in (src/Parts.lua).
+--     the day it is in (src/Parts.lua);
+--   * COLORS: the outdoor maps in the colour of the hour (src/Tint.lua,
+--     src/Sky.lua);
+--   * the hour on the START menu (src/StartHour.lua).
 --
 -- Other mods read the hour through `mod.find("adv_day").exports`: hour(),
 -- minute(), part(), isNight() and length().
 
-local MODULES = { "Settings", "OptionsPage", "Parts", "Clock", "RealClock" }
+local MODULES = { "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour" }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -24,6 +27,17 @@ end
 local function engine(name)
   local ok, module = pcall(require, "src." .. name)
   return ok and module or nil
+end
+
+-- Several of them, `paths` by the name a step gives each; nil when one is
+-- missing.
+local function engineParts(paths)
+  local parts = {}
+  for name, path in pairs(paths) do
+    parts[name] = engine(path)
+    if not parts[name] then return nil end
+  end
+  return parts
 end
 
 -- The save being played; nil on the title screen.
@@ -75,6 +89,28 @@ local function installClock(app)
   end
 end
 
+local function installColors(app)
+  local m = app.m
+  local parts = engineParts({
+    FieldView = "core.game3.field_view", FieldWeather = "core.game3.field_weather",
+    Map = "core.game3.map", Pipelines = "render.Pipelines",
+  })
+  if not parts then return end
+  m.Sky.install(parts, love.graphics, function()
+    if app.option("colors") == "off" or not app.playing.session() then return nil end
+    return m.Tint.at(m.Parts.STARTS, app.clock:seconds())
+  end)
+end
+
+local function installStartHour(app)
+  local parts = engineParts({ menu = "ui.game3.start_menu", window = "ui.game3.window" })
+  if not parts then return end
+  app.m.StartHour.install(parts.menu, parts.window, function()
+    if not app.playing.session() then return nil end
+    return app.clock:hour(), app.clock:minute()
+  end)
+end
+
 local function exportOptions(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
@@ -101,6 +137,8 @@ return function(mod)
   local app = newApp(mod)
   installOptions(app)
   installClock(app)
+  installColors(app)
+  installStartHour(app)
   mod.exports = mod.exports or {}
   exportOptions(mod.exports, app)
   exportClock(mod.exports, app)

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Morning, day, evening and night for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen).
 
-Work in progress: the clock is there, but nothing on the map follows it yet. The plan is [docs/dev/day-night-plan.md](docs/dev/day-night-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: the clock and the colours of the map are there; the lights in the windows and the Pokemon of each hour are not yet. The plan is [docs/dev/day-night-plan.md](docs/dev/day-night-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 It needs gen1recomp 0.4.20 or later. It does the same as `day_night` (somekindawizard) in Hoenn: use one or the other.
 
@@ -15,14 +15,24 @@ OPTIONS has an ADVANCE DAY page, after BATTLE OPTIONS. Its values belong to the 
 | Option | Values | Default |
 | --- | --- | --- |
 | DAY LENGTH | 24 MIN / 72 MIN / 3 H / REAL | 72 MIN |
+| COLORS | OFF / ON | ON |
 
 ## The clock
 
 - A day lasts DAY LENGTH in real time, and only moves while you play. The game's speed does not shorten it.
 - Morning starts at 4:00, day at 10:00, evening at 18:00 and night at 20:00.
 - A new game starts at 10:00. A save from before the mod starts at the real hour.
+- The START menu shows the hour.
 - REAL is the game's own clock in Ruby, Sapphire and Emerald (the one on the wall of your room), and the computer's in FireRed and LeafGreen, which have none.
 - Berries, tides and the daily events of Ruby, Sapphire and Emerald stay on the game's own clock. So, unless DAY LENGTH is REAL, the clock on the wall shows their hour and not the sky's.
+
+## The colours
+
+With COLORS on, towns, routes and every other place under the sky take the colour of the hour: pale in the morning, orange in the evening, blue at night. In the last half hour of each part they turn little by little to the next one's.
+
+- Buildings, caves, the sea floor and battles keep their colours; so do text boxes and menus.
+- Rain, fog and the rest of the weather are coloured with the map.
+- It works with the engine's TILT. A render mod that draws the map itself gives it its own light.
 
 ## For other mods
 
@@ -35,4 +45,4 @@ OPTIONS has an ADVANCE DAY page, after BATTLE OPTIONS. Its values belong to the 
       day.exports.length()    -- 24, 72, 180 (real minutes a day lasts) or "real"
     end
 
-`exports.setTime(hour, minute)` sets the clock (false on REAL), `exports.option(key)` and `exports.setOption(key, value)` read and set the options (`dayLength`: `"24"`, `"72"`, `"180"`, `"real"`).
+`exports.setTime(hour, minute)` sets the clock (false on REAL), `exports.option(key)` and `exports.setOption(key, value)` read and set the options (`dayLength`: `"24"`, `"72"`, `"180"`, `"real"`; `colors`: `"off"`, `"on"`).
