@@ -66,3 +66,11 @@ A friendly Eevee that gains a level becomes Umbreon at night (20:00 to 4:00) and
     end
 
 `exports.setTime(hour, minute)` sets the clock (false on REAL), `exports.option(key)` and `exports.setOption(key, value)` read and set the options (`dayLength`: `"24"`, `"72"`, `"180"`, `"real"`; `colors` and `lights`: `"off"`, `"on"`; `myLight`: `"off"`, `"glow"`, `"torch"`).
+
+## What the license does not cover
+
+The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod. This repository holds no ROM and nothing extracted from one; the player supplies their own.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see [LICENSE.md](LICENSE.md).
