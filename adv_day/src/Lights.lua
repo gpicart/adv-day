@@ -29,11 +29,13 @@ end
 --   graphics, newData
 --   version()    the game being played
 --   light()      how strong the light and the halo are now
+--   windows()    whether windows and lamps light up
+--   carried      src/PlayerLight.lua's, made; nil for none
 function Lights.new(env)
   local self = {}
   -- By pair of tilesets, what shines on it; false when nothing does.
   local lit = {}
-  local cells, ready = {}, false
+  local cells, own, ready = {}, nil, false
 
   local function build(tileset, rows)
     local w, h = tileset.imageData:getDimensions()
@@ -77,20 +79,21 @@ function Lights.new(env)
     return out
   end
 
-  -- Before the weather: which lights there are, and the scene as it is.
+  -- Before the weather: which lights there are, the player's with them, and the scene as it is.
   function self.before(camX, camY)
     ready = false
     local canvas = env.graphics.getCanvas()
     if not (canvas and camX and camY) or env.light() <= 0 then return end
-    cells = self.visible(camX, camY, canvas:getDimensions())
-    if #cells == 0 then return end
+    cells = env.windows() and self.visible(camX, camY, canvas:getDimensions()) or {}
+    own = env.carried and env.carried.at(camX, camY)
+    if #cells == 0 and not own then return end
     env.paint.keep(canvas)
     ready = true
   end
 
   -- After the hour's colour.
   function self.after()
-    if ready then env.paint.draw(cells, env.light()) end
+    if ready then env.paint.draw(cells, own, env.light()) end
     ready = false
   end
 

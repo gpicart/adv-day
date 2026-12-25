@@ -11,6 +11,7 @@
 --     src/Sky.lua);
 --   * LIGHTS: Hoenn's windows and lamps at night (src/Lights.lua,
 --     src/LightMask.lua, src/LightPaint.lua, src/LightTiles.lua);
+--   * MY LIGHT: the one the player carries at night (src/PlayerLight.lua);
 --   * the hour on the START menu (src/StartHour.lua).
 --
 -- Other mods read the hour through `mod.find("adv_day").exports`: hour(),
@@ -18,7 +19,7 @@
 
 local MODULES = {
   "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour",
-  "Lights", "LightMask", "LightPaint", "LightTiles",
+  "Lights", "LightMask", "LightPaint", "LightTiles", "PlayerLight",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -94,16 +95,18 @@ local function installClock(app)
   end
 end
 
--- On an unpainted map, with COLORS off, lit windows would shine by day.
+-- On an unpainted map, with COLORS off, the lights would shine by day.
 local function newLights(app, parts)
   local m = app.m
   local newData = love.image.newImageData
   return m.Lights.new({
     Map = parts.Map, Tiles = parts.Tiles, Mask = m.LightMask, tiles = m.LightTiles,
     graphics = love.graphics, newData = newData, paint = m.LightPaint.new(love.graphics, newData),
+    carried = m.PlayerLight.new(parts.Player, function() return app.option("myLight") end, love.timer.getTime),
     version = function() return app.playing.session().version end,
+    windows = function() return app.option("lights") == "on" end,
     light = function()
-      if app.option("lights") == "off" or app.option("colors") == "off" or not app.playing.session() then return 0 end
+      if app.option("colors") == "off" or not app.playing.session() then return 0 end
       return m.Lights.at(app.clock:seconds())
     end,
   })
@@ -114,6 +117,7 @@ local function installSky(app)
   local parts = engineParts({
     FieldView = "core.game3.field_view", FieldWeather = "core.game3.field_weather",
     Map = "core.game3.map", Pipelines = "render.Pipelines", Tiles = "core.game3.tileset_native",
+    Player = "core.game3.player",
   })
   if not parts then return end
   m.Sky.install(parts, love.graphics, function()

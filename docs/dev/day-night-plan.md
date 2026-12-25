@@ -7,7 +7,7 @@ Two parts that work alone and know each other:
 - **adv_day** (Advance Day), a new mod in this repository, with adv-dex's layout and harness (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20): the clock, the colours, the lights, the bed, and Eevee's evolutions by the hour.
 - **adv_dex**, in `gpicart/adv-dex`: which wild Pokemon come out at each hour, in the tables, the DexNav and the Pokedex.
 
-Status: approved 2026-12-25. Pull requests 1 to 5 done.
+Status: approved 2026-12-25. Pull requests 1 to 5b done.
 
 ## Decisions taken in the brainstorm
 
@@ -37,6 +37,7 @@ An ADVANCE DAY page in OPTIONS, values per save, like the other Advance mods.
 | DAY LENGTH | 24 MIN / 72 MIN / 3 H / REAL | 72 MIN |
 | COLORS | OFF / ON | ON |
 | LIGHTS | OFF / ON | ON |
+| MY LIGHT | OFF / GLOW / TORCH | GLOW |
 
 - The clock is kept in the save (`mod.save`) and moves only while the save is played: map, menus and battles. It counts real time, so the game's speed does not shorten the days. The rules come from gleaming_clock's GameClock.lua; the code is new.
 - REAL is the game's own clock in Hoenn (`Rtc.calcLocalTime`, the one set on the wall clock) and the computer's in FireRed and LeafGreen, which have none (`Rtc.enabled` is false).
@@ -71,6 +72,11 @@ For other mods, `mod.find("adv_day").exports`:
 - They follow the clock: on in the half hour before 18:00, off in the one before 4:00; the glow is weaker until 20:00, while there is light in the sky. With COLORS off there are none.
 - Hoenn first, then Kanto.
 
+## The player's light (adv_day)
+
+- MY LIGHT: GLOW gives the ground round the player its colours back; TORCH, a cone ahead of them and a little at their feet. The torch follows the player's turn in a fifth of a second, so that it does not jump.
+- The five games, outdoors, at the lights' hours. It does not depend on LIGHTS; with COLORS off there is none.
+
 ## The bed (adv_day)
 
 A on the bed of the player's room: sleep until morning, day or night, as on Crystal. It does not heal. With REAL the bed stays the game's.
@@ -104,7 +110,7 @@ A new row on ADVANCE DEX: **TIME OF DAY**, OFF / ON, default ON. It counts with 
 | 3 | adv-dex | TIME OF DAY: the list of species (table to gpicart first), the tables, NATIONAL's new night guests. Done |
 | 4 | adv-dex | Sun and moon in the DexNav and the Pokedex (picture first). Done |
 | 5 | adv-day | Lights: the mechanism and Hoenn (pictures first). Done |
-| 5b | adv-day | The light the player carries at night: a row with OFF, GLOW (around the player) and TORCH (ahead), GLOW by default (gpicart, 2026-12-25) |
+| 5b | adv-day | The light the player carries at night: a row with OFF, GLOW (around the player) and TORCH (ahead), GLOW by default (gpicart, 2026-12-25). Done |
 | 6 | adv-day | Lights: Kanto and the Sevii Islands (pictures first) |
 | 7 | adv-day | The bed, Espeon and Umbreon |
 | 8 | both | Closing: the mods together, the debug menu's row for the hour, docs, release tooling |
