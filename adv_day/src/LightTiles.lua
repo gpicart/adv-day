@@ -10,6 +10,7 @@
 --   glass  only the bluish ones: big panes with a frame across
 --   lamps  as light, with the wide halo of a street lamp
 --   small  as light, with a faint halo: rows of windows close together
+--   smallDark  the same, for windows drawn dark
 local LightTiles = { hoenn = {}, emerald = {}, ruby = {} }
 local hoenn, emerald, ruby = LightTiles.hoenn, LightTiles.emerald, LightTiles.ruby
 

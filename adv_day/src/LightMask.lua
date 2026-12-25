@@ -21,7 +21,7 @@ local SHINES = {
   dark = isDark,
   glass = function(r, g, b) return not isDark(r, g, b) and b - r >= LightMask.BLUE end,
 }
-SHINES.lamps, SHINES.small = SHINES.light, SHINES.light
+SHINES.lamps, SHINES.small, SHINES.smallDark = SHINES.light, SHINES.light, SHINES.dark
 LightMask.SHINES = SHINES
 
 -- "x,y,w,h x,y,w,h" as a list of { x, y, w, h }.
@@ -41,7 +41,7 @@ local function addRows(rows, kinds)
       local row = rows[mid] or { parts = {} }
       row.parts[#row.parts + 1] = { boxes = LightMask.boxes(text), shines = SHINES[kind] }
       row.lamp = row.lamp or kind == "lamps"
-      row.small = row.small or kind == "small"
+      row.small = row.small or kind == "small" or kind == "smallDark"
       rows[mid] = row
     end
   end

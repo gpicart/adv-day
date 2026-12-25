@@ -42,7 +42,7 @@ With LIGHTS on, the windows, the glass doors and the street lamps of the towns a
 
 - They need COLORS on: over a map that stays in its day colours there is no night to light.
 - Whoever stands in front of a window covers it, and so do trees and roofs.
-- In Kanto the Pokemon Tower, Cinnabar's mansion and the Power Plant stay dark.
+- In Kanto, Cinnabar's mansion and the Power Plant stay dark.
 
 MY LIGHT is the one you carry, in the five games and at the same hours: GLOW lights the ground round you, TORCH what is ahead of you. It needs COLORS on, not LIGHTS.
 

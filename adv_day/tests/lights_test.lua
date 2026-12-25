@@ -93,6 +93,7 @@ local _, place = litBy("lamps", 9)
 check(place.lamp and place.x == 16 and place.y == 0 and place.cx == 2.5 and place.cy == 0.5, "where the light is")
 check(select(2, litBy("dark", 9)).lamp == false, "a window is no lamp")
 check(select(2, litBy("small", 9)).small and litBy("small", 9) == ".***", "small: as light, and marked")
+check(select(2, litBy("smallDark", 9)).small and litBy("smallDark", 9) == "*...", "smallDark: as dark, and marked")
 
 -- On the screen: a map of one lit tile at 5, 5.
 local strength, kept, drawn, session = 1, 0, nil, "emerald"

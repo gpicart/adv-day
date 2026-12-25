@@ -6,7 +6,7 @@
 -- on and off: windows must be lit, and nothing may get darker.  Then the
 -- same by day, with COLORS off, indoors, with the engine's TILT and in the
 -- rain, and with a person in front of a door, and
--- the Pokemon Tower stays dark.  Also times a frame.  Leaves its pictures in SHOT_DIR.  Prints PASS/FAIL lines
+-- the Power Plant stays dark.  Also times a frame.  Leaves its pictures in SHOT_DIR.  Prints PASS/FAIL lines
 -- and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
@@ -31,6 +31,7 @@ if KANTO then
   PLACES = {
     { "PALLET_TOWN", 12, 8, 300 }, { "VIRIDIAN_CITY", 27, 21, 100 }, { "PEWTER_CITY", 17, 8, 100 },
     { "CERULEAN_CITY", 22, 21, 100 }, { "VERMILION_CITY", 15, 8, 100 }, { "LAVENDER_TOWN", 10, 13, 100 },
+    { "LAVENDER_TOWN", 18, 4, 100 },
     { "CELADON_CITY", 15, 15, 1000 }, { "CELADON_CITY", 34, 23, 300 }, { "FUCHSIA_CITY", 24, 33, 100 },
     { "SAFFRON_CITY", 34, 32, 1000 }, { "SAFFRON_CITY", 23, 29, 300 }, { "CINNABAR_ISLAND", 14, 13, 300 },
     { "INDIGO_PLATEAU_EXTERIOR", 11, 9, 100 }, { "ROUTE_22", 8, 7, 100 }, { "ROUTE_7", 19, 14, 100 },
@@ -189,8 +190,8 @@ return function(game)
     none("indoors", "indoors")
     towns()
     if KANTO then
-      go("FR_LAVENDER_TOWN", 18, 4)
-      none("tower", "at the Pokemon Tower")
+      go("FR_ROUTE_10", 7, 42)
+      none("power-plant", "at the Power Plant")
     end
     hours()
     time()
