@@ -2,13 +2,20 @@
 --
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_day/tests/drivers/bed.lua
 --
+-- Red's inside Emerald, from a checkout of gpicart/adv-across-the-sea beside
+-- this one:
+--
+--   ADV_REGION=kanto tools/driver.sh ../adv-day/adv_day/tests/drivers/bed.lua ../adv-day/adv_day
+--
 -- Each player's own bed asks, the neighbour's does not; every answer, B, and
 -- DAY LENGTH on REAL.  Screenshots go to SHOT_DIR.  Prints PASS/FAIL lines
 -- and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
-local KANTO = VERSION == "firered" or VERSION == "leafgreen"
-local PREFIX = ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION] or "FR_"
+-- Red's room inside Emerald (see below).
+local JOINED = os.getenv("ADV_REGION") == "kanto"
+local KANTO = JOINED or VERSION == "firered" or VERSION == "leafgreen"
+local PREFIX = not JOINED and ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION] or "FR_"
 -- { map, cell beside the bed, facing, the player it belongs to }
 local ROOMS = KANTO and { { "PLAYERS_HOUSE_2F", 3, 6, "left" } } or {
   { "LITTLEROOT_TOWN_BRENDANS_HOUSE_2F", 2, 5, "left", 0 },
@@ -46,6 +53,9 @@ return function(game)
       if free() then break end
       press("b")
     end
+    -- A room may turn whoever comes in; the bed is in the way of the step.
+    press(room[4])
+    U.wait(20)
   end
 
   -- A on the bed at 13:00: whether the menu came up.

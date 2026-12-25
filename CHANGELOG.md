@@ -6,6 +6,7 @@
 - OPTIONS has an ADVANCE DAY page with DAY LENGTH: 24 MIN, 72 MIN, 3 H or REAL.
 - COLORS (OFF / ON, ON): places under the sky take the colour of the hour, and turn little by little from one part of the day to the next.
 - LIGHTS (OFF / ON, ON): in the five games, windows, glass doors and street lamps light up in the evening and at night.
+- Beside A Tale Across the Sea, Kanto and Hoenn in one game, Kanto's windows light up too.
 - MY LIGHT (OFF / GLOW / TORCH, GLOW): the light you carry in the evening and at night, round you or ahead of you.
 - The START menu shows the hour.
 - A on the bed of your room: sleep until the morning, the day or the night.

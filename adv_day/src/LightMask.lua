@@ -54,11 +54,21 @@ local function tilesets(pair)
   return first or "general", second or pair
 end
 
+-- The lists for a pair, and the pair as its game calls it: a region that "A
+-- Tale Across the Sea" adds to Emerald puts its name first
+-- ("kanto.general__pallet_town"), and has its own.
+local function listsFor(tiles, version, pair)
+  local region, own = pair:match("^(%l+)%.(.+)$")
+  if region then return tiles[region] and { region } or {}, own end
+  return TABLES[version] or {}, pair
+end
+
 -- The lit metatiles of a pair of tilesets in a game; nil when it has none.
 function LightMask.rows(tiles, version, pair)
   local rows = {}
-  local first, second = tilesets(pair)
-  for _, name in ipairs(TABLES[version] or {}) do
+  local lists, own = listsFor(tiles, version, pair)
+  local first, second = tilesets(own)
+  for _, name in ipairs(lists) do
     addRows(rows, tiles[name][first])
     addRows(rows, tiles[name][second])
   end

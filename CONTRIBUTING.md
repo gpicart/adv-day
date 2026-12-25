@@ -38,6 +38,11 @@ A driver plays the real game headless with the mod installed. It needs the playe
     VERSION=ruby RUBY_ROM=<path> tools/driver.sh adv_day/tests/drivers/clock.lua
     VERSION=sapphire SAPPHIRE_ROM=<path> tools/driver.sh adv_day/tests/drivers/clock.lua
 
+With Kanto and Hoenn in one game the driver is the other repository's, which imports both games. From a checkout of gpicart/adv-across-the-sea beside this one, with EMERALD_ROM and FIRERED_ROM:
+
+    ADV_REGION=kanto tools/driver.sh ../adv-day/adv_day/tests/drivers/lights.lua ../adv-day/adv_day
+    ADV_REGION=kanto tools/driver.sh ../adv-day/adv_day/tests/drivers/bed.lua ../adv-day/adv_day
+
 `together.lua` takes the other Advance mods' folders after the driver's own.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).
