@@ -70,7 +70,7 @@ For other mods, `mod.find("adv_day").exports`:
 - The list (src/LightTiles.lua) is ours, by tileset and metatile, with the boxes of each one's pixels that shine: one way for the five games, and it works on neighbouring maps too. [rse-day-night](https://github.com/somekindawizard/rse-day-night) bakes a picture for each town of Hoenn instead; none of its data is used. Ruby, Sapphire and Emerald share their metatiles' numbers but not every building's drawing, so some tilesets have a list by game.
 - The scene is copied before the weather and the colour of the hour, and a pixel of glass is lit only where that copy still shows it: people, trees and roofs cover it. The glow round it is the scene's own colours given back, a little warmer.
 - They follow the clock: on in the half hour before 18:00, off in the one before 4:00; the glow is weaker until 20:00, while there is light in the sky. With COLORS off there are none.
-- Hoenn first, then Kanto.
+- Hoenn first, then Kanto and the Sevii Islands (src/KantoLightTiles.lua; FireRed and LeafGreen share their buildings). Cinnabar's mansion and the Power Plant stay dark on purpose. Rows of small windows (Saffron's homes, the Pokemon Tower) have a faint halo, or the wall between them burns.
 
 ## The player's light (adv_day)
 
@@ -111,7 +111,7 @@ A new row on ADVANCE DEX: **TIME OF DAY**, OFF / ON, default ON. It counts with 
 | 4 | adv-dex | Sun and moon in the DexNav and the Pokedex (picture first). Done |
 | 5 | adv-day | Lights: the mechanism and Hoenn (pictures first). Done |
 | 5b | adv-day | The light the player carries at night: a row with OFF, GLOW (around the player) and TORCH (ahead), GLOW by default (gpicart, 2026-12-25). Done |
-| 6 | adv-day | Lights: Kanto and the Sevii Islands (pictures first) |
+| 6 | adv-day | Lights: Kanto and the Sevii Islands (pictures first). Done |
 | 7 | adv-day | The bed, Espeon and Umbreon |
 | 8 | both | Closing: the mods together, the debug menu's row for the hour, docs, release tooling |
 

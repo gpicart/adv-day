@@ -2,15 +2,16 @@
 --
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_day/tests/drivers/lights.lua
 --
--- Goes to every town of Hoenn at night and compares the screen with LIGHTS
+-- Goes to every town at night and compares the screen with LIGHTS
 -- on and off: windows must be lit, and nothing may get darker.  Then the
 -- same by day, with COLORS off, indoors, with the engine's TILT and in the
--- rain, and with a person in front of a door.  In Kanto, no lights.  Also
--- times a frame.  Leaves its pictures in SHOT_DIR.  Prints PASS/FAIL lines
+-- rain, and with a person in front of a door, and
+-- the Power Plant stays dark.  Also times a frame.  Leaves its pictures in SHOT_DIR.  Prints PASS/FAIL lines
 -- and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
-local PREFIX = ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION]
+local PREFIX = ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION] or "FR_"
+local KANTO = PREFIX == "FR_"
 -- A place with windows on the screen, and how many pixels of the 240x160
 -- must be lit at least.
 local PLACES = {
@@ -26,8 +27,24 @@ if VERSION == "emerald" then
   PLACES[#PLACES + 1] = { "BATTLE_FRONTIER_OUTSIDE_WEST", 19, 19, 1000 }
   PLACES[#PLACES + 1] = { "BATTLE_FRONTIER_OUTSIDE_EAST", 16, 17, 300 }
 end
--- Rustboro's Pokemon Center: the player stands before its door.
-local DOOR = { "RUSTBORO_CITY", 16, 39 }
+if KANTO then
+  PLACES = {
+    { "PALLET_TOWN", 12, 8, 300 }, { "VIRIDIAN_CITY", 27, 21, 100 }, { "PEWTER_CITY", 17, 8, 100 },
+    { "CERULEAN_CITY", 22, 21, 100 }, { "VERMILION_CITY", 15, 8, 100 }, { "LAVENDER_TOWN", 10, 13, 100 },
+    { "LAVENDER_TOWN", 18, 4, 100 },
+    { "CELADON_CITY", 15, 15, 1000 }, { "CELADON_CITY", 34, 23, 300 }, { "FUCHSIA_CITY", 24, 33, 100 },
+    { "SAFFRON_CITY", 34, 32, 1000 }, { "SAFFRON_CITY", 23, 29, 300 }, { "CINNABAR_ISLAND", 14, 13, 300 },
+    { "INDIGO_PLATEAU_EXTERIOR", 11, 9, 100 }, { "ROUTE_22", 8, 7, 100 }, { "ROUTE_7", 19, 14, 100 },
+    { "SEVII_ONE_ISLAND", 14, 7, 100 }, { "TWO_ISLAND", 38, 10, 100 }, { "THREE_ISLAND", 12, 12, 60 },
+    { "FOUR_ISLAND", 12, 22, 60 }, { "FIVE_ISLAND", 18, 8, 100 }, { "SIX_ISLAND", 11, 12, 100 },
+    { "SEVEN_ISLAND", 12, 11, 100 }, { "SEVEN_ISLAND_TRAINER_TOWER", 58, 9, 100 },
+  }
+end
+-- A Pokemon Center: the player stands before its door.
+local DOOR = KANTO and { "CERULEAN_CITY", 22, 20 } or { "RUSTBORO_CITY", 16, 39 }
+
+-- One Island is the only map whose id does not start as the others.
+local function idOf(place) return place[1]:find("^SEVII_") and place[1] or PREFIX .. place[1] end
 
 return function(game)
   local fails, checks = 0, 0
@@ -117,7 +134,7 @@ return function(game)
   local function towns()
     day.setTime(22)
     for _, place in ipairs(PLACES) do
-      go(PREFIX .. place[1], place[2], place[3])
+      go(idOf(place), place[2], place[3])
       local lighter, darker = difference(place[1]:lower() .. place[2])
       check(lighter >= place[4], ("%s %d,%d lights up: %d"):format(place[1], place[2], place[3], lighter))
       check(darker < 60, ("%s %d,%d does not darken: %d"):format(place[1], place[2], place[3], darker))
@@ -126,7 +143,7 @@ return function(game)
 
   -- The hours, the options and the weather, all in one place.
   local function hours()
-    go(PREFIX .. DOOR[1], DOOR[2], DOOR[3])
+    go(idOf(DOOR), DOOR[2], DOOR[3])
     difference("door")
     day.setTime(19)
     check(difference("evening") > 60, "lit in the evening")
@@ -171,14 +188,13 @@ return function(game)
     if not start() then return end
     day.setTime(22)
     none("indoors", "indoors")
-    if PREFIX then
-      towns()
-      hours()
-      time()
-    else
-      go("FR_CELADON_CITY", 15, 14)
-      none("celadon", "in Kanto")
+    towns()
+    if KANTO then
+      go("FR_ROUTE_10", 7, 42)
+      none("power-plant", "at the Power Plant")
     end
+    hours()
+    time()
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end
   print(("%s: %d/%d checks passed"):format(VERSION, checks - fails, checks))

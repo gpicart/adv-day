@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 Morning, day, evening and night for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen).
 
-Work in progress: the clock, the colours of the map and the lights of Hoenn are there; the lights of Kanto are not yet. The Pokemon of each hour are [Advance Dex](https://github.com/gpicart/adv-dex)'s, which reads this clock. The plan is [docs/dev/day-night-plan.md](docs/dev/day-night-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: the clock, the colours of the map and the lights are there. The Pokemon of each hour are [Advance Dex](https://github.com/gpicart/adv-dex)'s, which reads this clock. The plan is [docs/dev/day-night-plan.md](docs/dev/day-night-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 It needs gen1recomp 0.4.20 or later. It does the same as `day_night` (somekindawizard) in Hoenn: use one or the other.
 
@@ -38,11 +38,11 @@ With COLORS on, towns, routes and every other place under the sky take the colou
 
 ## The lights
 
-With LIGHTS on, the windows, the glass doors and the street lamps of Hoenn's towns and routes light up at 18:00 and go off at 4:00, little by little, with a glow round them.
+With LIGHTS on, the windows, the glass doors and the street lamps of the towns and routes light up at 18:00 and go off at 4:00, little by little, with a glow round them.
 
 - They need COLORS on: over a map that stays in its day colours there is no night to light.
 - Whoever stands in front of a window covers it, and so do trees and roofs.
-- FireRed and LeafGreen have none yet.
+- In Kanto, Cinnabar's mansion and the Power Plant stay dark.
 
 MY LIGHT is the one you carry, in the five games and at the same hours: GLOW lights the ground round you, TORCH what is ahead of you. It needs COLORS on, not LIGHTS.
 

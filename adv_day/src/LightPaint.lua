@@ -11,6 +11,8 @@ LightPaint.HALO = { 1.00, 0.74, 0.34 }
 -- Radius in pixels, strength, and how far below the light its middle is.
 LightPaint.WINDOW = { radius = 22, strength = 0.42, drop = 4, glass = { 1.00, 0.84, 0.46 } }
 LightPaint.LAMP = { radius = 44, strength = 0.72, drop = 6, glass = { 1.00, 0.95, 0.72 } }
+-- Rows of small windows close together: their halos add up.
+LightPaint.SMALL = { radius = 18, strength = 0.17, drop = 3, glass = LightPaint.WINDOW.glass }
 -- The player's light.
 LightPaint.CARRIED = { 1.00, 0.84, 0.55 }
 LightPaint.RADIUS = { glow = 52, torch = 104 }
@@ -49,7 +51,10 @@ vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
   return vec4(Texel(scene, sc / size).rgb * color.rgb * near * light, 1.0);
 }]]
 
-local function kindOf(place) return place.lamp and LightPaint.LAMP or LightPaint.WINDOW end
+local function kindOf(place)
+  if place.lamp then return LightPaint.LAMP end
+  return place.small and LightPaint.SMALL or LightPaint.WINDOW
+end
 
 -- Every shader reads the scene and how strong the light is.
 local function send(shader, scene, light)

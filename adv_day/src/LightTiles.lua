@@ -3,12 +3,14 @@
 -- only: the pixels themselves come from the player's own game.
 --
 -- By game ("hoenn" is the three of them; "emerald" and "ruby", Sapphire too,
--- where their buildings differ) and tileset.  Each entry is the metatile and
+-- where their buildings differ; "kanto" is src/KantoLightTiles.lua) and tileset.  Each entry is the metatile and
 -- its boxes, "x,y,w,h" with a space between two.  What shines in a box:
 --   light  all but the dark pixels: a window's glass inside its frame
 --   dark   only the dark ones: windows drawn dark, shutters
 --   glass  only the bluish ones: big panes with a frame across
 --   lamps  as light, with the wide halo of a street lamp
+--   small  as light, with a faint halo: rows of windows close together
+--   smallDark  the same, for windows drawn dark
 local LightTiles = { hoenn = {}, emerald = {}, ruby = {} }
 local hoenn, emerald, ruby = LightTiles.hoenn, LightTiles.emerald, LightTiles.ruby
 
