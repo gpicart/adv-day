@@ -3,3 +3,36 @@
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
 Morning, day, evening and night for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen).
+
+Work in progress: the clock is there, but nothing on the map follows it yet. The plan is [docs/dev/day-night-plan.md](docs/dev/day-night-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+
+It needs gen1recomp 0.4.20 or later. It does the same as `day_night` (somekindawizard) in Hoenn: use one or the other.
+
+## Options
+
+OPTIONS has an ADVANCE DAY page, after BATTLE OPTIONS. Its values belong to the save: each playthrough keeps its own. Set before a new game (from the title screen's OPTIONS), they go with that new game.
+
+| Option | Values | Default |
+| --- | --- | --- |
+| DAY LENGTH | 24 MIN / 72 MIN / 3 H / REAL | 72 MIN |
+
+## The clock
+
+- A day lasts DAY LENGTH in real time, and only moves while you play. The game's speed does not shorten it.
+- Morning starts at 4:00, day at 10:00, evening at 18:00 and night at 20:00.
+- A new game starts at 10:00. A save from before the mod starts at the real hour.
+- REAL is the game's own clock in Ruby, Sapphire and Emerald (the one on the wall of your room), and the computer's in FireRed and LeafGreen, which have none.
+- Berries, tides and the daily events of Ruby, Sapphire and Emerald stay on the game's own clock. So, unless DAY LENGTH is REAL, the clock on the wall shows their hour and not the sky's.
+
+## For other mods
+
+    local day = mod.find("adv_day")
+    if day then
+      day.exports.hour()      -- 0 to 23; nil when no save is being played
+      day.exports.minute()    -- 0 to 59
+      day.exports.part()      -- "morning", "day", "evening" or "night"
+      day.exports.isNight()   -- true at night
+      day.exports.length()    -- 24, 72, 180 (real minutes a day lasts) or "real"
+    end
+
+`exports.setTime(hour, minute)` sets the clock (false on REAL), `exports.option(key)` and `exports.setOption(key, value)` read and set the options (`dayLength`: `"24"`, `"72"`, `"180"`, `"real"`).

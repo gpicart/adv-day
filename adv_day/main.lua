@@ -1,0 +1,107 @@
+-- Advance Day: morning, day, evening and night for the Gen 3 games
+-- (docs/dev/day-night-plan.md).
+--
+--   * the options on an ADVANCE DAY page of the game's OPTIONS screen
+--     (src/OptionsPage.lua), their values kept per save in the mod's save
+--     bucket (src/Settings.lua);
+--   * the hour of the sky, kept in the save and moved by the time played
+--     (src/Clock.lua), or the real one (src/RealClock.lua), and the part of
+--     the day it is in (src/Parts.lua).
+--
+-- Other mods read the hour through `mod.find("adv_day").exports`: hour(),
+-- minute(), part(), isNight() and length().
+
+local MODULES = { "Settings", "OptionsPage", "Parts", "Clock", "RealClock" }
+
+-- The mod's own modules by name; `src` is the folder as `require` takes it.
+local function loadModules(src)
+  local m = {}
+  for _, name in ipairs(MODULES) do m[name] = require(src .. name) end
+  return m
+end
+
+-- One of the engine's modules, nil when it is not there (off a Gen 3 boot).
+local function engine(name)
+  local ok, module = pcall(require, "src." .. name)
+  return ok and module or nil
+end
+
+-- The save being played; nil on the title screen.
+local function newPlaying()
+  local Runtime = engine("core.game3.runtime")
+  local playing = {}
+  function playing.session()
+    return playing.game and playing.game.phase == "field" and Runtime and Runtime.getSession() or nil
+  end
+  return playing
+end
+
+-- What the steps below share: `mod`, the modules `m`, `option(key)`, the
+-- `clock` and `playing`.
+local function newApp(mod)
+  local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
+  local app = { mod = mod, m = m, playing = newPlaying() }
+  function app.option(key) return m.Settings.get(mod.save, key) end
+  local Rtc = engine("core.game3.rtc")
+  app.clock = m.Clock.new(mod.save,
+    function() return app.option("dayLength") end,
+    function() return m.RealClock.seconds(Rtc, app.playing.session()) end)
+  return app
+end
+
+-- The ADVANCE DAY page and its rows.
+local function installOptions(app)
+  local mod, m = app.mod, app.m
+  local optionRows = engine("ui.game3.option_rows")
+  if optionRows then m.OptionsPage.install(optionRows, m.Settings) end
+  mod.hooks:wrap("ui.options.rows", function(next, game, rows)
+    rows = next(game, rows)
+    if type(rows) ~= "table" then return rows end
+    return m.OptionsPage.append(rows, m.Settings, mod.save)
+  end)
+end
+
+-- The clock moves with the frame's real seconds, not with the game's steps:
+-- the game's speed does not shorten the days.
+local function installClock(app)
+  app.mod.events:on("save.created", function() app.clock:newGame() end)
+  local Game3 = engine("core.Game3")
+  if not Game3 then return end
+  local update = Game3.update
+  function Game3.update(game, dt, ...)
+    app.playing.game = game
+    if app.playing.session() then app.clock:tick(dt) end
+    return update(game, dt, ...)
+  end
+end
+
+local function exportOptions(exports, app)
+  local mod, Settings = app.mod, app.m.Settings
+  exports.Settings = Settings
+  exports.option = app.option
+  exports.options = function() return Settings.all(mod.save) end
+  exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
+end
+
+-- Nil from the hour's readings while no save is being played.
+local function exportClock(exports, app)
+  local clock, Parts = app.clock, app.m.Parts
+  local function whilePlaying(read)
+    return function(...) if app.playing.session() then return read(...) end end
+  end
+  exports.hour = whilePlaying(function() return clock:hour() end)
+  exports.minute = whilePlaying(function() return clock:minute() end)
+  exports.part = whilePlaying(function() return Parts.at(clock:hour()) end)
+  exports.isNight = whilePlaying(function() return Parts.at(clock:hour()) == "night" end)
+  exports.setTime = whilePlaying(function(hour, minute) return clock:setTime(hour, minute) end)
+  exports.length = function() return tonumber(app.option("dayLength")) or "real" end
+end
+
+return function(mod)
+  local app = newApp(mod)
+  installOptions(app)
+  installClock(app)
+  mod.exports = mod.exports or {}
+  exportOptions(mod.exports, app)
+  exportClock(mod.exports, app)
+end
