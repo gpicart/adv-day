@@ -17,8 +17,8 @@ Advance Day is developed here, in the open: every change is a pull request to `m
 ## Layout
 
 - `adv_day/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_day/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
-- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-moves, gpicart/adv-challenge and gpicart/adv-dex: a change to one goes to all.
-- `docs/dev/`: plans.
+- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the Release's zip (`release.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-moves, gpicart/adv-challenge and gpicart/adv-dex: a change to one goes to all.
+- `docs/dev/`: plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
 
 ## Before a pull request
 
@@ -37,5 +37,7 @@ A driver plays the real game headless with the mod installed. It needs the playe
     VERSION=leafgreen LEAFGREEN_ROM=<path> tools/driver.sh adv_day/tests/drivers/clock.lua
     VERSION=ruby RUBY_ROM=<path> tools/driver.sh adv_day/tests/drivers/clock.lua
     VERSION=sapphire SAPPHIRE_ROM=<path> tools/driver.sh adv_day/tests/drivers/clock.lua
+
+`together.lua` takes the other Advance mods' folders after the driver's own.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).

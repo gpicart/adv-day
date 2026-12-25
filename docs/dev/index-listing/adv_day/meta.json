@@ -1,0 +1,13 @@
+{
+  "id": "adv_day",
+  "title": "Advance Day",
+  "author": "gpicart",
+  "summary": "Morning, day, evening and night for Gen 3: a clock kept in the save, the map in the colours of the hour, lit windows and lamps, a bed to sleep in, and Espeon and Umbreon by the hour.",
+  "categories": ["GAMEPLAY", "ART"],
+  "tags": ["gen3", "emerald", "ruby", "sapphire", "firered", "leafgreen", "day and night", "clock", "espeon", "umbreon"],
+  "repo": "https://github.com/gpicart/adv-day",
+  "github": "gpicart/adv-day",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
