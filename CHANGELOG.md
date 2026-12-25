@@ -8,3 +8,4 @@
 - LIGHTS (OFF / ON, ON): in the five games, windows, glass doors and street lamps light up in the evening and at night.
 - MY LIGHT (OFF / GLOW / TORCH, GLOW): the light you carry in the evening and at night, round you or ahead of you.
 - The START menu shows the hour.
+- Eevee becomes Umbreon at night and Espeon the rest of the time, by the hour of the sky, in the five games.

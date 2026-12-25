@@ -46,6 +46,10 @@ With LIGHTS on, the windows, the glass doors and the street lamps of the towns a
 
 MY LIGHT is the one you carry, in the five games and at the same hours: GLOW lights the ground round you, TORCH what is ahead of you. It needs COLORS on, not LIGHTS.
 
+## Espeon and Umbreon
+
+A friendly Eevee that gains a level becomes Umbreon at night (20:00 to 4:00) and Espeon the rest of the time, by the hour of the sky. FireRed and LeafGreen never did it, for want of a clock; there it still takes the National Dex, as for every species past 151. With DAY LENGTH on REAL, Ruby, Sapphire and Emerald keep the game's rule.
+
 ## For other mods
 
     local day = mod.find("adv_day")
