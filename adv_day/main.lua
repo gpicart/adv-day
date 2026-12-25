@@ -9,8 +9,9 @@
 --     the day it is in (src/Parts.lua);
 --   * COLORS: the outdoor maps in the colour of the hour (src/Tint.lua,
 --     src/Sky.lua);
---   * LIGHTS: Hoenn's windows and lamps at night (src/Lights.lua,
---     src/LightMask.lua, src/LightPaint.lua, src/LightTiles.lua);
+--   * LIGHTS: the windows and lamps at night (src/Lights.lua,
+--     src/LightMask.lua, src/LightPaint.lua; the lists are
+--     src/LightTiles.lua and, for Kanto, src/KantoLightTiles.lua);
 --   * MY LIGHT: the one the player carries at night (src/PlayerLight.lua);
 --   * the hour on the START menu (src/StartHour.lua).
 --
@@ -19,7 +20,7 @@
 
 local MODULES = {
   "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour",
-  "Lights", "LightMask", "LightPaint", "LightTiles", "PlayerLight",
+  "Lights", "LightMask", "LightPaint", "LightTiles", "KantoLightTiles", "PlayerLight",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -99,6 +100,7 @@ end
 local function newLights(app, parts)
   local m = app.m
   local newData = love.image.newImageData
+  m.LightTiles.kanto = m.KantoLightTiles
   return m.Lights.new({
     Map = parts.Map, Tiles = parts.Tiles, Mask = m.LightMask, tiles = m.LightTiles,
     graphics = love.graphics, newData = newData, paint = m.LightPaint.new(love.graphics, newData),

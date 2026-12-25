@@ -11,6 +11,7 @@ LightMask.BLUE = 12 / 255
 
 local TABLES = {
   emerald = { "hoenn", "emerald" }, ruby = { "hoenn", "ruby" }, sapphire = { "hoenn", "ruby" },
+  firered = { "kanto" }, leafgreen = { "kanto" },
 }
 
 local function isDark(r, g, b) return 0.3 * r + 0.59 * g + 0.11 * b < LightMask.DARK end
@@ -20,7 +21,7 @@ local SHINES = {
   dark = isDark,
   glass = function(r, g, b) return not isDark(r, g, b) and b - r >= LightMask.BLUE end,
 }
-SHINES.lamps = SHINES.light
+SHINES.lamps, SHINES.small = SHINES.light, SHINES.light
 LightMask.SHINES = SHINES
 
 -- "x,y,w,h x,y,w,h" as a list of { x, y, w, h }.
@@ -40,16 +41,23 @@ local function addRows(rows, kinds)
       local row = rows[mid] or { parts = {} }
       row.parts[#row.parts + 1] = { boxes = LightMask.boxes(text), shines = SHINES[kind] }
       row.lamp = row.lamp or kind == "lamps"
+      row.small = row.small or kind == "small"
       rows[mid] = row
     end
   end
 end
 
--- The lit metatiles of a pair of tilesets ("general__rustboro") in a game;
--- nil when it has none.
+-- The two tilesets of a pair: "general__rustboro" says them, and a name of
+-- the engine's own ("pewter_outdoor") is general's and one more.
+local function tilesets(pair)
+  local first, second = pair:match("^(.-)__(.+)$")
+  return first or "general", second or pair
+end
+
+-- The lit metatiles of a pair of tilesets in a game; nil when it has none.
 function LightMask.rows(tiles, version, pair)
   local rows = {}
-  local first, second = pair:match("^(.-)__(.+)$")
+  local first, second = tilesets(pair)
   for _, name in ipairs(TABLES[version] or {}) do
     addRows(rows, tiles[name][first])
     addRows(rows, tiles[name][second])
@@ -98,7 +106,7 @@ function LightMask.fill(data, tileset, rows)
       local x = slot % tileset.cols * LightMask.SIZE
       local y = math.floor(slot / tileset.cols) * LightMask.SIZE
       local cx, cy = lightOne(data, tileset, row, x, y)
-      if cx then places[mid] = { x = x, y = y, cx = cx, cy = cy, lamp = row.lamp } end
+      if cx then places[mid] = { x = x, y = y, cx = cx, cy = cy, lamp = row.lamp, small = row.small } end
     end
   end
   return places

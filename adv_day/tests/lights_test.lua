@@ -1,10 +1,12 @@
 -- When the lights are on, what shines on a tile and which are on the screen
--- (src/Lights.lua, src/LightMask.lua, src/LightTiles.lua): run from the
--- repository's root with luajit adv_day/tests/lights_test.lua.
+-- (src/Lights.lua, src/LightMask.lua, src/LightTiles.lua,
+-- src/KantoLightTiles.lua): run from the repository's root with
+-- luajit adv_day/tests/lights_test.lua.
 package.path = "./?.lua;" .. package.path
 local Lights = require("adv_day.src.Lights")
 local Mask = require("adv_day.src.LightMask")
 local Tiles = require("adv_day.src.LightTiles")
+Tiles.kanto = require("adv_day.src.KantoLightTiles")
 local Sky = require("adv_day.src.Sky")
 local Kit = require("adv_day.tests.kit")
 local t = Kit.new()
@@ -39,13 +41,19 @@ for game, tilesets in pairs(Tiles) do
   end
 end
 
--- By game: Emerald's own, Ruby's own also for Sapphire, none in Kanto.
+-- By game: Emerald's own, Ruby's own also for Sapphire, Kanto's for its two.
 local rows = Mask.rows(Tiles, "emerald", "general__fallarbor")
 check(rows[0x61] and rows[0x2a6] and rows[0x36c], "Emerald: the common, the town's and its tent")
 rows = Mask.rows(Tiles, "sapphire", "general__fallarbor")
 check(rows[0x61] and rows[0x2a6] and not rows[0x36c], "Sapphire: no battle tent")
 check(Mask.rows(Tiles, "sapphire", "general__mossdeep")[0x35c] ~= nil, "Sapphire has Ruby's")
-check(Mask.rows(Tiles, "firered", "general__pallet_town") == nil, "nothing in Kanto yet")
+rows = Mask.rows(Tiles, "firered", "general__celadon_city")
+check(rows[0x62] and rows[0x2a2] and not rows[0x61], "FireRed: the common and the town's, none of Hoenn's")
+rows = Mask.rows(Tiles, "leafgreen", "pewter_outdoor")
+check(rows[0x62] and rows[0x2a9], "LeafGreen: a pair with a name of its own")
+check(Mask.rows(Tiles, "emerald", "general__celadon_city")[0x2a2] == nil, "Kanto's are not Emerald's")
+rows = Mask.rows(Tiles, "firered", "general__saffron_city")
+check(rows[0x298].small and not rows[0x2c2].small, "Saffron's homes glow faintly, Silph Co. does not")
 check(Mask.rows(Tiles, "emerald", "general__rustboro")[0x212].lamp, "Rustboro's street lamp")
 
 -- A tileset of two metatiles by a row: dark, white, blue and red pixels.
@@ -84,6 +92,7 @@ check(litBy("light", 7) == "..**", "the upper layer covers the lower")
 local _, place = litBy("lamps", 9)
 check(place.lamp and place.x == 16 and place.y == 0 and place.cx == 2.5 and place.cy == 0.5, "where the light is")
 check(select(2, litBy("dark", 9)).lamp == false, "a window is no lamp")
+check(select(2, litBy("small", 9)).small and litBy("small", 9) == ".***", "small: as light, and marked")
 
 -- On the screen: a map of one lit tile at 5, 5.
 local strength, kept, drawn, session = 1, 0, nil, "emerald"
@@ -101,7 +110,7 @@ local graphics = {
 local function newLights()
   return Lights.new({
     Map = engineMap, Tiles = { get = function() return tileset end }, Mask = Mask,
-    tiles = { hoenn = { general = { light = { [9] = "0,0,4,1" } } }, emerald = {}, ruby = {} },
+    tiles = { hoenn = { general = { light = { [9] = "0,0,4,1" } } }, emerald = {}, ruby = {}, kanto = {} },
     graphics = graphics, newData = function(w, h) return picture({}, w, h) end,
     paint = { keep = function() kept = kept + 1 end, draw = function(cells, ...) drawn = { cells, ... } end },
     carried = { at = function() return own end }, windows = function() return windows end,
@@ -137,7 +146,7 @@ lights.after()
 check(kept == 0 and drawn == nil, "nothing without its before")
 session = "firered"
 lights = newLights()
-check(frame(30, 20) == nil, "nothing in Kanto")
+check(frame(30, 20) == nil, "FireRed does not take Hoenn's list")
 
 -- Sky calls them round the weather, outdoors and on the engine's own map.
 local order, claimed, map = {}, nil, { mapType = 1 }
