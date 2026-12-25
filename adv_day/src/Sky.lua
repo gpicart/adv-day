@@ -4,6 +4,9 @@
 --
 -- With the engine's TILT the people stand on a canvas of their own, drawn in
 -- a second pass; that one is coloured too.
+--
+-- The lights (src/Lights.lua) see the map before the weather and shine over
+-- the hour's colour.
 local Sky = {}
 
 -- Pret's MAP_TYPE_TOWN, CITY, ROUTE and OCEAN_ROUTE.  Not UNDERWATER (5),
@@ -30,8 +33,9 @@ local function paint(graphics, r, g, b)
 end
 
 -- `engine` has the modules FieldView, FieldWeather, Map and Pipelines;
--- `color()` answers the three factors, nil for the game's own colours.
-function Sky.install(engine, graphics, color)
+-- `color()` answers the three factors, nil for the game's own colours;
+-- `lights` is src/Lights.lua's, if any.
+function Sky.install(engine, graphics, color, lights)
   local function apply()
     if not Sky.isOpen(engine.Map.currentDef()) then return end
     local r, g, b = color()
@@ -39,9 +43,12 @@ function Sky.install(engine, graphics, color)
   end
 
   local weather = engine.FieldWeather.draw
-  function engine.FieldWeather.draw(...)
-    weather(...)
+  function engine.FieldWeather.draw(camX, camY, ...)
+    local shine = lights and Sky.isOpen(engine.Map.currentDef()) and not engine.Pipelines.worldPipeline()
+    if shine then lights.before(camX, camY) end
+    weather(camX, camY, ...)
     apply()
+    if shine then lights.after() end
   end
 
   local field = engine.FieldView.draw

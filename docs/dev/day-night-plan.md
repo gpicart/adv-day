@@ -7,7 +7,7 @@ Two parts that work alone and know each other:
 - **adv_day** (Advance Day), a new mod in this repository, with adv-dex's layout and harness (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20): the clock, the colours, the lights, the bed, and Eevee's evolutions by the hour.
 - **adv_dex**, in `gpicart/adv-dex`: which wild Pokemon come out at each hour, in the tables, the DexNav and the Pokedex.
 
-Status: approved 2026-12-25. Pull requests 1 and 2 done.
+Status: approved 2026-12-25. Pull requests 1 to 5 done.
 
 ## Decisions taken in the brainstorm
 
@@ -36,7 +36,7 @@ An ADVANCE DAY page in OPTIONS, values per save, like the other Advance mods.
 | --- | --- | --- |
 | DAY LENGTH | 24 MIN / 72 MIN / 3 H / REAL | 72 MIN |
 | COLORS | OFF / ON | ON |
-| LIGHTS (with its pull request) | OFF / ON | ON |
+| LIGHTS | OFF / ON | ON |
 
 - The clock is kept in the save (`mod.save`) and moves only while the save is played: map, menus and battles. It counts real time, so the game's speed does not shorten the days. The rules come from gleaming_clock's GameClock.lua; the code is new.
 - REAL is the game's own clock in Hoenn (`Rtc.calcLocalTime`, the one set on the wall clock) and the computer's in FireRed and LeafGreen, which have none (`Rtc.enabled` is false).
@@ -66,7 +66,10 @@ For other mods, `mod.find("adv_day").exports`:
 
 - In the evening and at night, windows and doors with people inside, and street lamps, light up.
 - The mod ships positions only, never the game's graphics: the tiles that are windows, by tileset. The pixels come from the player's own import when the map loads.
-- Hoenn first, then Kanto. [rse-day-night](https://github.com/somekindawizard/rse-day-night) (MIT) already has Hoenn's light maps, baked town by town. Pull request 5 starts by comparing: its data, with credit and its licence, or our own list of tiles. One way for the five games is preferred.
+- The list (src/LightTiles.lua) is ours, by tileset and metatile, with the boxes of each one's pixels that shine: one way for the five games, and it works on neighbouring maps too. [rse-day-night](https://github.com/somekindawizard/rse-day-night) bakes a picture for each town of Hoenn instead; none of its data is used. Ruby, Sapphire and Emerald share their metatiles' numbers but not every building's drawing, so some tilesets have a list by game.
+- The scene is copied before the weather and the colour of the hour, and a pixel of glass is lit only where that copy still shows it: people, trees and roofs cover it. The glow round it is the scene's own colours given back, a little warmer.
+- They follow the clock: on in the half hour before 18:00, off in the one before 4:00; the glow is weaker until 20:00, while there is light in the sky. With COLORS off there are none.
+- Hoenn first, then Kanto.
 
 ## The bed (adv_day)
 
@@ -83,13 +86,13 @@ A on the bed of the player's room: sleep until morning, day or night, as on Crys
 A new row on ADVANCE DEX: **TIME OF DAY**, OFF / ON, default ON. It counts with WILD on GAME too, over the game's own Pokemon.
 
 - Every species is of the **night** (Hoothoot, Gastly, Murkrow, Houndour, Zubat, Oddish), of the **day** (Pidgey, Ledyba, Taillow, Sunkern) or of **any hour**, the most common. One list for the five games, by family; it goes to gpicart as a table before coding.
-- **At night, one encounter in two** is rolled on a table where the slots of the day's species belong to the night's species of that same map. The rest of the time the same is done to the night's species. So the wrong hour halves a species, and the right one takes what the other left.
+- **At night, one encounter in two** is rolled on a table where the slots of the day's species belong to the night's species of that same map. The rest of the time the same is done to the night's species. So the wrong hour halves a species, and the right one takes what the other left. No species goes past three times its share (gpicart, 2026-12-25): where the only one of the right hour is rare, the others lose less than half.
 - It is the way the guests already work (adv_dex's src/Wild.lua): the table is swapped before the game rolls. Repel, the abilities and the encounter rate stay the game's, and a species keeps its own levels on that map.
 - A map with species of one half only does not change. No species is ever at zero.
 - Grass, water and rods on outdoor maps. Not in caves or buildings, nor for roamers, outbreaks, Feebas's tiles, legendaries, Rock Smash or tutorials.
 - NATIONAL's guests get more night species where a map has none, so that the night is noticed from the first routes on.
 - **Which clock:** adv_day's when it is installed. Without it, the game's own in Hoenn; in FireRed and LeafGreen, where there is none, the row has no effect and says so.
-- DexNav: a sun or a moon beside those species, with the shares of that hour. The Pokedex's WHERE tab: the mark and both shares.
+- DexNav: a sun or a moon beside those species, with the shares of that hour. The Pokedex's WHERE tab: both marks and both shares; the notebook and the dark case, the mark and the better share.
 - adv_challenge's WILD SCALING acts after this, as it does with the guests.
 
 ## Pull requests
@@ -98,9 +101,10 @@ A new row on ADVANCE DEX: **TIME OF DAY**, OFF / ON, default ON. It counts with 
 | --- | --- | --- |
 | 1 | adv-day | Harness, mod skeleton, the clock, the options page, exports, this plan |
 | 2 | adv-day | The colours, with a picture of each part and each weather; the hour on START (picture first) |
-| 3 | adv-dex | TIME OF DAY: the list of species (table to gpicart first), the tables, NATIONAL's new night guests |
-| 4 | adv-dex | Sun and moon in the DexNav and the Pokedex (picture first) |
-| 5 | adv-day | Lights: the mechanism and Hoenn (pictures first) |
+| 3 | adv-dex | TIME OF DAY: the list of species (table to gpicart first), the tables, NATIONAL's new night guests. Done |
+| 4 | adv-dex | Sun and moon in the DexNav and the Pokedex (picture first). Done |
+| 5 | adv-day | Lights: the mechanism and Hoenn (pictures first). Done |
+| 5b | adv-day | The light the player carries at night: a row with OFF, GLOW (around the player) and TORCH (ahead), GLOW by default (gpicart, 2026-12-25) |
 | 6 | adv-day | Lights: Kanto and the Sevii Islands (pictures first) |
 | 7 | adv-day | The bed, Espeon and Umbreon |
 | 8 | both | Closing: the mods together, the debug menu's row for the hour, docs, release tooling |
