@@ -5,9 +5,9 @@ Morning, day, evening and night for the Gen 3 games on gen1recomp (Ruby, Sapphir
 Two parts that work alone and know each other:
 
 - **adv_day** (Advance Day), a new mod in this repository, with adv-dex's layout and harness (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20): the clock, the colours, the lights, the bed, and Eevee's evolutions by the hour.
-- **adv_dex**, in `gpicart/adv-dex`: which wild Pokemon come out at each hour, in the tables, the DexNav and the Pokedex.
+- **adv_wild** (part of adv_dex until 2026-12-25), in `gpicart/adv-dex`: which wild Pokemon come out at each hour, in the tables, the DexNav and the Pokedex.
 
-Status: approved 2026-12-25. Pull requests 1 to 7 done.
+Status: approved 2026-12-25. Pull requests 1 to 7 done, and 8 but for the debug menu's page, which is in `gpicart/adv-dex`.
 
 ## Decisions taken in the brainstorm
 
@@ -112,7 +112,7 @@ A new row on ADVANCE DEX: **TIME OF DAY**, OFF / ON, default ON. It counts with 
 | 5 | adv-day | Lights: the mechanism and Hoenn (pictures first). Done |
 | 5b | adv-day | The light the player carries at night: a row with OFF, GLOW (around the player) and TORCH (ahead), GLOW by default (gpicart, 2026-12-25). Done |
 | 6 | adv-day | Lights: Kanto and the Sevii Islands (pictures first). Done |
-| 7 | adv-day | The bed, Espeon and Umbreon |
+| 7 | adv-day | The bed, Espeon and Umbreon. Done |
 | 8 | both | Closing: the mods together, the debug menu's row for the hour, docs, release tooling |
 
 Order: 1 first. Then 2 and 3 in parallel. 4 after 3; 5 after 2, 6 after 5; 7 after 1; 8 last.

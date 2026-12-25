@@ -2,11 +2,11 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-Morning, day, evening and night for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen).
-
-Work in progress: the clock, the colours of the map and the lights are there. The Pokemon of each hour are [Advance Dex](https://github.com/gpicart/adv-dex)'s, which reads this clock. The plan is [docs/dev/day-night-plan.md](docs/dev/day-night-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Morning, day, evening and night for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen): a clock, the colours of the hour, lights at night, a bed to sleep in, and Espeon and Umbreon. The plan is [docs/dev/day-night-plan.md](docs/dev/day-night-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 It needs gen1recomp 0.4.20 or later. It does the same as `day_night` (somekindawizard) in Hoenn: use one or the other.
+
+It works beside [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [Advance Dex](https://github.com/gpicart/adv-dex). The wild Pokemon of each hour are Advance Wild's, part of Advance Dex: it goes by this clock.
 
 ## Options
 
