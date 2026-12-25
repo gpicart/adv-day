@@ -48,6 +48,7 @@ rows = Mask.rows(Tiles, "sapphire", "general__fallarbor")
 check(rows[0x61] and rows[0x2a6] and not rows[0x36c], "Sapphire: no battle tent")
 check(Mask.rows(Tiles, "sapphire", "general__mossdeep")[0x35c] ~= nil, "Sapphire has Ruby's")
 rows = Mask.rows(Tiles, "firered", "general__celadon_city")
+check(rows[0x2a2].wall and not rows[0x294].wall, "Celadon's store is a front of glass, its doors are not")
 check(rows[0x62] and rows[0x2a2] and not rows[0x61], "FireRed: the common and the town's, none of Hoenn's")
 rows = Mask.rows(Tiles, "leafgreen", "pewter_outdoor")
 check(rows[0x62] and rows[0x2a9], "LeafGreen: a pair with a name of its own")
@@ -58,7 +59,7 @@ check(rows[0x62] and rows[0x2a2] and not rows[0x61], "Emerald with Kanto in it: 
 check(Mask.rows(Tiles, "emerald", "kanto.pewter_outdoor")[0x2a9], "also in a pair with a name of its own")
 check(Mask.rows(Tiles, "emerald", "johto.general__violet_city") == nil, "none in a region with no list")
 rows = Mask.rows(Tiles, "firered", "general__saffron_city")
-check(rows[0x298].small and not rows[0x2c2].small, "Saffron's homes glow faintly, Silph Co. does not")
+check(rows[0x298].small and rows[0x2c2].wall, "Saffron's homes glow faintly, Silph Co. is a front of glass")
 check(Mask.rows(Tiles, "emerald", "general__rustboro")[0x212].lamp, "Rustboro's street lamp")
 
 -- A tileset of two metatiles by a row: dark, white, blue and red pixels.
@@ -99,6 +100,7 @@ check(place.lamp and place.x == 16 and place.y == 0 and place.cx == 2.5 and plac
 check(select(2, litBy("dark", 9)).lamp == false, "a window is no lamp")
 check(select(2, litBy("small", 9)).small and litBy("small", 9) == ".***", "small: as light, and marked")
 check(select(2, litBy("smallDark", 9)).small and litBy("smallDark", 9) == "*...", "smallDark: as dark, and marked")
+check(select(2, litBy("wall", 9)).wall and litBy("wall", 9) == "..*.", "wall: as glass, and marked")
 
 -- On the screen: a map of one lit tile at 5, 5.
 local strength, kept, drawn, session = 1, 0, nil, "emerald"
