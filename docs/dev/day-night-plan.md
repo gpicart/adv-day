@@ -7,7 +7,7 @@ Two parts that work alone and know each other:
 - **adv_day** (Advance Day), a new mod in this repository, with adv-dex's layout and harness (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20): the clock, the colours, the lights, the bed, and Eevee's evolutions by the hour.
 - **adv_wild** (part of adv_dex until 2026-12-25), in `gpicart/adv-dex`: which wild Pokemon come out at each hour, in the tables, the DexNav and the Pokedex.
 
-Status: approved 2026-12-25. Pull requests 1 to 7 done, and 8 but for the debug menu's page, which is in `gpicart/adv-dex`.
+Status: approved 2026-12-25. All eight pull requests done; the debug menu's page is in `gpicart/adv-dex`.
 
 ## Decisions taken in the brainstorm
 

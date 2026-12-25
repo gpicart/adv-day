@@ -2,6 +2,11 @@
 --
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_day/tests/drivers/lights.lua
 --
+-- Kanto's towns inside Emerald, from a checkout of gpicart/adv-across-the-sea
+-- beside this one:
+--
+--   ADV_REGION=kanto tools/driver.sh ../adv-day/adv_day/tests/drivers/lights.lua ../adv-day/adv_day
+--
 -- Goes to every town at night and compares the screen with LIGHTS
 -- on and off: windows must be lit, and nothing may get darker.  Then the
 -- same by day, with COLORS off, indoors, with the engine's TILT and in the
@@ -10,8 +15,11 @@
 -- and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
-local PREFIX = ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION] or "FR_"
+-- Kanto inside Emerald (see below).
+local JOINED = os.getenv("ADV_REGION") == "kanto"
+local PREFIX = not JOINED and ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION] or "FR_"
 local KANTO = PREFIX == "FR_"
+if JOINED then VERSION = "joined" end
 -- A place with windows on the screen, and how many pixels of the 240x160
 -- must be lit at least.
 local PLACES = {

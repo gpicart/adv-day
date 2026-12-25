@@ -52,6 +52,11 @@ check(rows[0x62] and rows[0x2a2] and not rows[0x61], "FireRed: the common and th
 rows = Mask.rows(Tiles, "leafgreen", "pewter_outdoor")
 check(rows[0x62] and rows[0x2a9], "LeafGreen: a pair with a name of its own")
 check(Mask.rows(Tiles, "emerald", "general__celadon_city")[0x2a2] == nil, "Kanto's are not Emerald's")
+-- Kanto inside Emerald: its pairs have the region's name in front.
+rows = Mask.rows(Tiles, "emerald", "kanto.general__celadon_city")
+check(rows[0x62] and rows[0x2a2] and not rows[0x61], "Emerald with Kanto in it: Celadon has Kanto's")
+check(Mask.rows(Tiles, "emerald", "kanto.pewter_outdoor")[0x2a9], "also in a pair with a name of its own")
+check(Mask.rows(Tiles, "emerald", "johto.general__violet_city") == nil, "none in a region with no list")
 rows = Mask.rows(Tiles, "firered", "general__saffron_city")
 check(rows[0x298].small and not rows[0x2c2].small, "Saffron's homes glow faintly, Silph Co. does not")
 check(Mask.rows(Tiles, "emerald", "general__rustboro")[0x212].lamp, "Rustboro's street lamp")

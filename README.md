@@ -43,6 +43,7 @@ With LIGHTS on, the windows, the glass doors and the street lamps of the towns a
 - They need COLORS on: over a map that stays in its day colours there is no night to light.
 - Whoever stands in front of a window covers it, and so do trees and roofs.
 - In Kanto, Cinnabar's mansion and the Power Plant stay dark.
+- With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto and Hoenn in one game, both regions light up, and the bed of the room in Pallet asks too.
 
 MY LIGHT is the one you carry, in the five games and at the same hours: GLOW lights the ground round you, TORCH what is ahead of you. It needs COLORS on, not LIGHTS.
 
