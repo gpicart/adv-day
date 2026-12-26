@@ -2,21 +2,21 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-**Night falls on Gen 3.** Morning, day, evening and night for Ruby, Sapphire, Emerald, FireRed and LeafGreen.
+Adds a day and night cycle to Ruby, Sapphire, Emerald, FireRed and LeafGreen.
 
-[See it in pictures](https://github.com/gpicart/adv-day/releases/latest/download/advance-day-pictures.png)
+[Pictures](https://github.com/gpicart/adv-day/releases/latest/download/advance-day-pictures.png)
 
-## What you get
+## Features
 
-- **The sky changes.** Towns, routes and the sea turn pale in the morning, orange in the evening and blue at night, little by little, in the rain too.
-- **Lights at night.** Windows, glass doors and street lamps light up when the sun goes down, in Kanto and in Hoenn.
-- **A light of your own**: a soft glow round you, or a torch that points where you look.
-- **A clock that suits you.** A day lasts 24 minutes, 72 minutes or 3 hours of play, or follows the real clock. START shows the hour.
-- **A bed to sleep in.** The one in your room takes you to the morning, the day or the night.
-- **Espeon and Umbreon by the hour**, in FireRed and LeafGreen too.
-- **Night Pokemon**, with [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md): Hoothoot, Houndour or Shuppet come out more at night, and others by day.
+- Four times of day: morning, day, evening and night. The colours change little by little on towns, routes and the sea.
+- Windows, glass doors and street lamps light up at night.
+- You can carry a light at night: a soft glow or a torch that points where you look.
+- A day lasts 24 minutes, 72 minutes or 3 hours of play, or follows the real clock. The START menu shows the time.
+- You can sleep in the bed in your room to change the time.
+- Eevee evolves into Espeon by day and Umbreon at night, in FireRed and LeafGreen too.
+- With [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md), some Pokemon appear more at night and others by day.
 
-Each part has its own option, on the ADVANCE DAY page of OPTIONS, kept per save. All the details are in [the guide](https://github.com/gpicart/adv-day/blob/main/docs/guide.md).
+You can change each part on the ADVANCE DAY page of OPTIONS. Each save has its own settings. [The guide](https://github.com/gpicart/adv-day/blob/main/docs/guide.md) has the details.
 
 ## Installing
 
@@ -24,9 +24,9 @@ You need gen1recomp 0.4.20 or later and your own ROM of the game. Download `adv_
 
 It does the same as `day_night` (by somekindawizard) in Hoenn: use one or the other.
 
-## Plays well with
+## Works with
 
-None of these is needed, and all of them work together: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), where both regions light up at night.
+These are optional: [Advance Dex](https://github.com/gpicart/adv-dex), [Advance Moves](https://github.com/gpicart/adv-moves), [Advance Challenge](https://github.com/gpicart/adv-challenge) and [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea).
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
