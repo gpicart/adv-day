@@ -2,7 +2,7 @@
   "id": "adv_day",
   "title": "Advance Day",
   "author": "gpicart",
-  "summary": "Morning, day, evening and night for Gen 3: a clock kept in the save, the map in the colours of the hour, lit windows and lamps, a bed to sleep in, and Espeon and Umbreon by the hour.",
+  "summary": "A day and night cycle for Gen 3. Windows and street lamps light up at night, and you can carry a torch and sleep in a bed.",
   "categories": ["GAMEPLAY", "ART"],
   "tags": ["emerald", "ruby", "sapphire", "firered", "leafgreen", "day and night", "clock", "umbreon"],
   "repo": "https://github.com/gpicart/adv-day",
