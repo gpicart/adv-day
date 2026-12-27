@@ -34,18 +34,20 @@ function LightMask.boxes(text)
   return out
 end
 
--- Adds a tileset's metatiles to `rows`; a metatile may have more than one
--- kind of light.
+-- Adds a kind of light to a metatile's row, which may have more than one.
+local function addPart(row, kind, text)
+  row = row or { parts = {} }
+  row.parts[#row.parts + 1] = { boxes = LightMask.boxes(text), shines = SHINES[kind] }
+  row.lamp = row.lamp or kind == "lamps"
+  row.small = row.small or kind == "small" or kind == "smallDark"
+  row.wall = row.wall or kind == "wall"
+  return row
+end
+
+-- Adds a tileset's metatiles to `rows`.
 local function addRows(rows, kinds)
   for kind, metatiles in pairs(kinds or {}) do
-    for mid, text in pairs(metatiles) do
-      local row = rows[mid] or { parts = {} }
-      row.parts[#row.parts + 1] = { boxes = LightMask.boxes(text), shines = SHINES[kind] }
-      row.lamp = row.lamp or kind == "lamps"
-      row.small = row.small or kind == "small" or kind == "smallDark"
-      row.wall = row.wall or kind == "wall"
-      rows[mid] = row
-    end
+    for mid, text in pairs(metatiles) do rows[mid] = addPart(rows[mid], kind, text) end
   end
 end
 
@@ -73,6 +75,31 @@ function LightMask.rows(tiles, version, pair)
   for _, name in ipairs(lists) do
     addRows(rows, tiles[name][first])
     addRows(rows, tiles[name][second])
+  end
+  return next(rows) and rows or nil
+end
+
+-- The lights a pair of Kanto's has on one metatile, by kind.
+local function lightsLike(tiles, pair, mid, add)
+  for _, name in ipairs({ tilesets(pair) }) do
+    for kind, metatiles in pairs(tiles.kanto and tiles.kanto[name] or {}) do
+      if metatiles[mid] then add(kind, metatiles[mid]) end
+    end
+  end
+end
+
+-- The lit metatiles of a map drawn by another mod ("A Tale Across the Sea",
+-- for Johto), which says of each one: `like`, the metatiles of Kanto it is made
+-- of, { pair, metatile }, and `boxes`, by kind, where its own drawing shines.
+-- A kind this mod does not know is left dark.
+function LightMask.drawnRows(tiles, drawn)
+  local rows = {}
+  for mid, block in pairs(drawn) do
+    local function add(kind, text)
+      if SHINES[kind] then rows[mid] = addPart(rows[mid], kind, text) end
+    end
+    for _, like in ipairs(block.like or {}) do lightsLike(tiles, like[1], like[2], add) end
+    for kind, text in pairs(block.boxes or {}) do add(kind, text) end
   end
   return next(rows) and rows or nil
 end
