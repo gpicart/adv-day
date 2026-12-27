@@ -28,6 +28,7 @@ end
 --   paint        src/LightPaint.lua's, made
 --   graphics, newData
 --   version()    the game being played
+--   drawn(pair)  what another mod says of a pair it draws, or nil
 --   light()      how strong the light and the halo are now
 --   windows()    whether windows and lamps light up
 --   carried      src/PlayerLight.lua's, made; nil for none
@@ -55,7 +56,8 @@ function Lights.new(env)
     if not (tileset and tileset.imageData and tileset.midToSlot) then return nil end
     local known = lit[pair]
     if known and known.tileset == tileset then return known end
-    local rows = env.Mask.rows(env.tiles, env.version(), pair)
+    local drawn = env.drawn and env.drawn(pair)
+    local rows = drawn and env.Mask.drawnRows(env.tiles, drawn) or env.Mask.rows(env.tiles, env.version(), pair)
     lit[pair] = rows and build(tileset, rows) or { tileset = tileset, places = {} }
     return lit[pair]
   end

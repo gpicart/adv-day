@@ -62,6 +62,17 @@ rows = Mask.rows(Tiles, "firered", "general__saffron_city")
 check(rows[0x298].small and rows[0x2c2].wall, "Saffron's homes glow faintly, Silph Co. is a front of glass")
 check(Mask.rows(Tiles, "emerald", "general__rustboro")[0x212].lamp, "Rustboro's street lamp")
 
+-- A map another mod draws, as Johto's.
+rows = Mask.drawnRows(Tiles, {
+  [1] = { like = { { "pallet_outdoor", 0x058 }, { "pallet_outdoor", 0x299 } } },
+  [2] = { like = { { "general__saffron_city", 0x298 } }, boxes = { lamps = "4,4,8,7" } },
+  [3] = { like = { { "pallet_outdoor", 0x001 } } }, [4] = { boxes = { neon = "0,0,4,4" } },
+})
+check(#rows[1].parts == 2 and #rows[1].parts[1].boxes > 0, "what it is made of shines as in Kanto")
+check(rows[2].small and rows[2].lamp, "and its own drawing with it")
+check(rows[3] == nil and rows[4] == nil, "nothing lit, or of a kind not known: dark")
+check(Mask.drawnRows(Tiles, {}) == nil, "no lights at all")
+
 -- A tileset of two metatiles by a row: dark, white, blue and red pixels.
 local COLORS = { ["#"] = { 0, 0, 0 }, w = { 1, 1, 1 }, b = { 0.5, 0.7, 1 }, r = { 1, 0.6, 0.6 } }
 local function picture(pixels, w, h)
@@ -104,7 +115,7 @@ check(select(2, litBy("wall", 9)).wall and litBy("wall", 9) == "..*.", "wall: as
 
 -- On the screen: a map of one lit tile at 5, 5.
 local strength, kept, drawn, session = 1, 0, nil, "emerald"
-local windows, own = true, nil
+local windows, own, drawnRows = true, nil, nil
 local engineMap = {
   currentDef = function() return { mapType = 1 } end,
   worldMidAt = function(x, y) return x == 5 and y == 5 and 9 or 3, "general__x" end,
@@ -122,7 +133,8 @@ local function newLights()
     graphics = graphics, newData = function(w, h) return picture({}, w, h) end,
     paint = { keep = function() kept = kept + 1 end, draw = function(cells, ...) drawn = { cells, ... } end },
     carried = { at = function() return own end }, windows = function() return windows end,
-    version = function() return session end, light = function() return strength, 0.4 end,
+    version = function() return session end, drawn = function() return drawnRows end,
+    light = function() return strength, 0.4 end,
   })
 end
 local lights = newLights()
@@ -155,6 +167,9 @@ check(kept == 0 and drawn == nil, "nothing without its before")
 session = "firered"
 lights = newLights()
 check(frame(30, 20) == nil, "FireRed does not take Hoenn's list")
+drawnRows = { [9] = { boxes = { light = "0,0,4,1" } } }
+lights = newLights()
+check(#frame(30, 20)[1] == 1, "a pair of another mod's goes by what it says")
 
 -- Sky calls them round the weather, outdoors and on the engine's own map.
 local order, claimed, map = {}, nil, { mapType = 1 }

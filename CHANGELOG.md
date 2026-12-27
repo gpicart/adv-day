@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Beside A Tale Across the Sea, the windows and lamps of Johto light up too.
+
 ## 1.0.0 (2026-12-25)
 
 The first release.

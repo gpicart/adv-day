@@ -11,7 +11,8 @@
 --     src/Sky.lua);
 --   * LIGHTS: the windows and lamps at night (src/Lights.lua,
 --     src/LightMask.lua, src/LightPaint.lua; the lists are
---     src/LightTiles.lua and, for Kanto, src/KantoLightTiles.lua);
+--     src/LightTiles.lua and, for Kanto, src/KantoLightTiles.lua; those of
+--     Johto come from A Tale Across the Sea, `exports.nightLights(pair)`);
 --   * MY LIGHT: the one the player carries at night (src/PlayerLight.lua);
 --   * the hour on the START menu (src/StartHour.lua);
 --   * Espeon and Umbreon by the hour (src/EvolutionHour.lua);
@@ -99,6 +100,13 @@ local function installClock(app)
   end
 end
 
+-- The lights of a map that A Tale Across the Sea draws itself, as Johto's.
+local function drawnLights(app, pair)
+  local sea = app.mod.find and app.mod.find("adv_across_the_sea")
+  local ask = sea and sea.exports and sea.exports.nightLights
+  return ask and ask(pair) or nil
+end
+
 -- On an unpainted map, with COLORS off, the lights would shine by day.
 local function newLights(app, parts)
   local m = app.m
@@ -109,6 +117,7 @@ local function newLights(app, parts)
     graphics = love.graphics, newData = newData, paint = m.LightPaint.new(love.graphics, newData),
     carried = m.PlayerLight.new(parts.Player, function() return app.option("myLight") end, love.timer.getTime),
     version = function() return app.playing.session().version end,
+    drawn = function(pair) return drawnLights(app, pair) end,
     windows = function() return app.option("lights") == "on" end,
     light = function()
       if app.option("colors") == "off" or not app.playing.session() then return 0 end
