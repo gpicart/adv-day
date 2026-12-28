@@ -16,7 +16,10 @@
 --   * MY LIGHT: the one the player carries at night (src/PlayerLight.lua);
 --   * the hour on the START menu (src/StartHour.lua);
 --   * Espeon and Umbreon by the hour (src/EvolutionHour.lua);
---   * sleeping in the player's bed (src/Bed.lua).
+--   * sleeping in the player's bed and in those of the POKéMON CENTERS
+--     (src/Bed.lua), which this mod puts there (src/CenterBeds.lua,
+--     src/BedBlocks.lua, src/BlockSheet.lua, src/BedCorner.lua,
+--     src/BedArt.lua), and the nurse who tells of them (src/BedNews.lua).
 --
 -- Other mods read the hour through `mod.find("adv_day").exports`: hour(),
 -- minute(), part(), isNight() and length().
@@ -24,7 +27,7 @@
 local MODULES = {
   "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour",
   "Lights", "LightMask", "LightPaint", "LightTiles", "KantoLightTiles", "PlayerLight",
-  "EvolutionHour", "Bed",
+  "EvolutionHour", "Bed", "CenterBeds", "BedBlocks", "BedNews",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -161,7 +164,11 @@ local function installEvolutions(app)
   end)
 end
 
--- With REAL the hour cannot be moved: the bed stays the game's.
+-- With REAL the hour cannot be moved: the beds do nothing.
+local function bedsWork(app)
+  return app.playing.session() ~= nil and app.option("dayLength") ~= "real"
+end
+
 local function installBed(app)
   local parts = engineParts({
     Field = "core.game3.field", Map = "core.game3.map", Player = "core.game3.player",
@@ -169,11 +176,60 @@ local function installBed(app)
     Message = "ui.game3.message", Choice = "ui.game3.choice", Fade = "ui.game3.fade",
   })
   if not parts then return end
-  app.m.Bed.install(parts, function()
-    local session = app.playing.session()
-    if not session or app.option("dayLength") == "real" then return nil end
-    return session.gender or 0
+  app.m.Bed.install(parts, app.m.CenterBeds, function()
+    return bedsWork(app) and (app.playing.session().gender or 0) or nil
   end, function(hour) app.clock:setTime(hour, 0) end)
+end
+
+local function installCenterBeds(app)
+  local parts = engineParts({
+    Map = "core.game3.map", Tiles = "core.game3.tileset_native", Space = "core.game3.scripting.space",
+    Interactions = "core.game3.scripting.interaction_scripts",
+  })
+  if not parts then return false end
+  local BedBlocks = app.m.BedBlocks
+  BedBlocks.install(parts.Tiles)
+  app.m.CenterBeds.install({
+    Map = parts.Map,
+    blocks = { numberOf = BedBlocks.numberOf, behave = function(pair) BedBlocks.behave(parts.Interactions, pair) end },
+    maps = function(game) return game and game.data and game.data.maps or {} end,
+    events = function() return parts.Space.bundle and parts.Space.bundle.events end,
+  })
+  return true
+end
+
+-- What the nurse's words ask of the engine's `parts`.
+local function newsEnv(app, parts)
+  local Player, Collision, Objects = parts.Player, parts.Collision, parts.Objects
+  return {
+    Natives = parts.Natives, centers = app.m.CenterBeds, toText = parts.TextIr.fromAscii, walk = Objects.applyMovement,
+    bundle = function() return parts.Space.bundle end,
+    currentMap = function() return parts.Map.current end,
+    player = function() return { x = Player.cellX, y = Player.cellY } end,
+    moves = function() return bedsWork(app) end,
+    -- On the mat of a door out: not from upstairs, nor healed after losing.
+    atDoor = function()
+      return Collision.arrowWarpDir(Collision.behavior(Player.cellX, Player.cellY)) == "down"
+    end,
+    isFree = function(x, y) return parts.Map.currentDef().midLayout:collAt(x, y) == 0 and not Objects.at(x, y) end,
+    who = function(x, y)
+      local person = Objects.at(x, y)
+      return person and person.localId
+    end,
+    story = {
+      told = function() return app.mod.save:get("bednews") == true end,
+      tell = function() app.mod.save:set("bednews", true) end,
+    },
+  }
+end
+
+local function installBedNews(app)
+  local parts = engineParts({
+    Map = "core.game3.map", Player = "core.game3.player", Objects = "core.game3.objects",
+    Collision = "core.game3.collision", Space = "core.game3.scripting.space",
+    Natives = "core.game3.scripting.natives", TextIr = "core.game3.scripting.text_ir",
+  })
+  if parts then app.m.BedNews.install(newsEnv(app, parts), app.mod.events) end
 end
 
 local function exportOptions(exports, app)
@@ -206,6 +262,7 @@ return function(mod)
   installStartHour(app)
   installEvolutions(app)
   installBed(app)
+  if installCenterBeds(app) then installBedNews(app) end
   mod.exports = mod.exports or {}
   exportOptions(mod.exports, app)
   exportClock(mod.exports, app)

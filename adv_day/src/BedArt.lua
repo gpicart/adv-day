@@ -1,0 +1,127 @@
+-- The bed of the POKéMON CENTERS, its bedside table and its rug, one letter a
+-- pixel; a dot is nothing.  The letters every region shares are in COMMON and
+-- the ones that go with the room are in LOOKS.
+local BedArt = {}
+
+BedArt.COMMON = {
+  S = { 181, 181, 214 }, T = { 189, 140, 74 }, U = { 140, 99, 49 }, Y = { 255, 214, 90 }, o = { 82, 82, 107 },
+  s = { 222, 222, 239 }, t = { 231, 189, 115 }, w = { 255, 255, 255 }, y = { 255, 247, 181 },
+  z = { 222, 156, 41 },
+}
+
+BedArt.LOOKS = {
+  hoenn = {
+    C = { 222, 123, 49 }, D = { 181, 90, 24 }, M = { 239, 239, 247 }, R = { 222, 140, 74 },
+    c = { 255, 173, 115 }, e = { 255, 231, 197 }, h = { 255, 206, 156 }, m = { 206, 206, 230 },
+    n = { 156, 148, 197 }, r = { 247, 197, 140 },
+  },
+  kanto = {
+    C = { 222, 90, 74 }, D = { 173, 58, 49 }, M = { 247, 247, 247 }, R = { 206, 82, 66 },
+    c = { 255, 132, 115 }, e = { 255, 239, 206 }, h = { 255, 173, 156 }, m = { 206, 214, 214 },
+    n = { 140, 148, 148 }, r = { 255, 156, 140 },
+  },
+  johto = {
+    C = { 66, 123, 206 }, D = { 41, 82, 156 }, M = { 255, 231, 156 }, R = { 66, 123, 206 },
+    c = { 107, 173, 239 }, e = { 255, 239, 181 }, h = { 165, 214, 255 }, m = { 222, 173, 90 },
+    n = { 173, 115, 49 }, r = { 132, 189, 239 },
+  },
+}
+
+BedArt.BED = {
+  "...oooooooooooooo...",
+  "..oMMMmmmmmmmmnnno..",
+  ".oMoooooooooooooono.",
+  ".oMohhhhhhhhhhhhono.",
+  ".omocccccccccccCono.",
+  ".omoccoooooooocCono.",
+  ".omocowwwwwwwwoCono.",
+  ".omoowwwwwwwwwSoono.",
+  ".omSowwwwwwwwsSoSno.",
+  ".omSoswwwwwwssSoSno.",
+  ".omSsoSSSSSSSSosSno.",
+  "oowwwwwwwwwwwwwwssoo",
+  "owwwwwwwwwwwwwwwssso",
+  "owwwwwwwwwwwwwwwssso",
+  "ossssssssssssssssSSo",
+  "oCCCCCCCCCCCCCCCCCCo",
+  "ochhhhcwwwwwwcccCCDo",
+  "ochhccwDDDDDDwccCCDo",
+  "ochhcwDhDDDDDDwcCCDo",
+  "ochhcwDDDwwDDDwcCCDo",
+  "ochhcwwwwoowwwwcCCDo",
+  "ochhcwwwwoowwwwcCCDo",
+  "ochhcwsssssssswcCCDo",
+  "ochhcwsssssssSwcCCDo",
+  "ochhccwsssssSwccCCDo",
+  "ochhcccwwwwwwcccCCDo",
+  "ochhccccccccccccCCDo",
+  "oCCCCCCCCCCCCCCCDDDo",
+  "oCCCCCCCCCCCCCCCDDDo",
+  "oMMMMMMMMmmmmmmmmmmo",
+  "onnnnnnnnnnnnnnnnnno",
+  "oooooooooooooooooooo",
+  ".onno..........onno.",
+  ".oooo..........oooo.",
+  "....................",
+}
+
+BedArt.TABLE = {
+  "....oooooo....",
+  "...oyyyyYYo...",
+  "..oyyyyyYYzo..",
+  "..oyyyyyYYzo..",
+  "..oYYYYYzzzo..",
+  "..oooooooooo..",
+  "......mn......",
+  ".....omno.....",
+  ".oooommnnoooo.",
+  "oeeeooooooeeeo",
+  "otttttttttttto",
+  "otttttttttttto",
+  "oooooooooooooo",
+  "otttttttttttTo",
+  "otttttMottttTo",
+  "otttttoottttTo",
+  "otttttttttttTo",
+  "oUUUUUUUUUUUUo",
+  "otttttttttttTo",
+  "otttttMottttTo",
+  "otttttoottttTo",
+  "otttttttttttTo",
+  "oUUUUUUUUUUUUo",
+  "oooooooooooooo",
+  ".oo........oo.",
+}
+
+BedArt.RUG = {
+  "RRRRRRRRRRRRRR",
+  "ReeeeeeeeeeeeR",
+  "RerrrrrrrrrreR",
+  "RerrrrrrrrrreR",
+  "ReeeeeeeeeeeeR",
+  "RerrrrrrrrrreR",
+  "RerrrrrrrrrreR",
+  "RerreeeeeerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerrerrrrerreR",
+  "RerreeeeeerreR",
+  "RerrrrrrrrrreR",
+  "RerrrrrrrrrreR",
+  "ReeeeeeeeeeeeR",
+  "RerrrrrrrrrreR",
+  "RerrrrrrrrrreR",
+  "ReeeeeeeeeeeeR",
+  "RRRRRRRRRRRRRR",
+}
+
+return BedArt
