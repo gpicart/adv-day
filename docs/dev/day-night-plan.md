@@ -82,6 +82,12 @@ For other mods, `mod.find("adv_day").exports`:
 
 A on the bed of the player's room: sleep until morning (6:00), day (10:00) or night (20:00), as on Crystal. It does not heal. With REAL the bed stays the game's.
 
+The Pokemon Centers have one each, so that it can be done in every town (2026-12-28):
+
+- The corner is ours (src/BedArt.lua, src/BedCorner.lua): a bed, a bedside table with a lamp and a rug, in the colours of each region. src/BedBlocks.lua draws it on copies of the blocks that were there and adds them to the set of tiles as the engine reads it; the player's import is not touched. They use palettes 13 to 15, free in both sets, and numbers from 0x600.
+- src/CenterBeds.lua says where, by the shape of the room, and changes the map only where the corner's blocks are the ones it knows. In Mauville, Celadon and Goldenrod it is on the left, because Advance Learn's family stands against the other wall. On One Island the corner is the network machine's: the bed is below it.
+- The nurse explains it once in a save (src/BedNews.lua), on entering by the door, never with REAL. Where another scene begins at the door she waits for the next Center.
+
 ## Espeon and Umbreon (adv_day)
 
 - FireRed and LeafGreen: the engine never lets Eevee evolve by friendship there, because it finds no clock. With adv_day it does: Umbreon at night, Espeon the rest of the time. adv_dex's Sun Stone and Moon Stone go on working.

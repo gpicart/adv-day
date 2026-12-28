@@ -1,20 +1,32 @@
--- The player's bed (src/Bed.lua): run from the repository's root with
+-- The beds the player sleeps in (src/Bed.lua): run from the repository's root with
 -- luajit adv_day/tests/bed_test.lua.
 package.path = "./?.lua;" .. package.path
 local Bed = require("adv_day.src.Bed")
+local CenterBeds = require("adv_day.src.CenterBeds")
 local Kit = require("adv_day.tests.kit")
 local t = Kit.new()
 local check = t.check
 
 local KANTO = "FR_PLAYERS_HOUSE_2F"
-check(Bed.isBed(KANTO, 0x294, 0) and Bed.isBed(KANTO, 0x294, 1), "Kanto: one room for both")
-check(not Bed.isBed(KANTO, 0x28c, 0), "another metatile is not the bed")
+local function isBed(map, mid, gender)
+  return Bed.at({ map = map, x = 3, y = 3, mid = mid }, gender, CenterBeds) ~= nil
+end
+check(isBed(KANTO, 0x294, 0) and isBed(KANTO, 0x294, 1), "Kanto: one room for both")
+check(not isBed(KANTO, 0x28c, 0), "another metatile is not the bed")
 for _, game in ipairs({ "EM_", "RU_", "SA_" }) do
   local boys, girls = game .. "LITTLEROOT_TOWN_BRENDANS_HOUSE_2F", game .. "LITTLEROOT_TOWN_MAYS_HOUSE_2F"
-  check(Bed.isBed(boys, 0x28c, 0) and not Bed.isBed(boys, 0x28c, 1), game .. ": Brendan's is the boy's")
-  check(Bed.isBed(girls, 0x291, 1) and not Bed.isBed(girls, 0x291, 0), game .. ": May's is the girl's")
+  check(isBed(boys, 0x28c, 0) and not isBed(boys, 0x28c, 1), game .. ": Brendan's is the boy's")
+  check(isBed(girls, 0x291, 1) and not isBed(girls, 0x291, 0), game .. ": May's is the girl's")
 end
-check(not Bed.isBed("EM_ROUTE102", 0x28c, 0) and not Bed.isBed(nil, 0x28c, 0), "no bed elsewhere")
+check(not isBed("EM_ROUTE102", 0x28c, 0) and not isBed(nil, 0x28c, 0), "no bed elsewhere")
+
+local function at(map, x, y) return Bed.at({ map = map, x = x, y = y, mid = 0x294 }, 1, CenterBeds) end
+check(at("JO_PLAYERS_HOUSE_2F", 1, 4) and at("JO_PLAYERS_HOUSE_2F", 0, 6), "Johto: by its cells")
+check(not at("JO_PLAYERS_HOUSE_2F", 2, 5) and not at("JO_PLAYERS_HOUSE_2F", 1, 3), "and only those")
+local OLDALE, MAUVILLE = "EM_OLDALE_TOWN_POKEMON_CENTER_1F", "EM_MAUVILLE_CITY_POKEMON_CENTER_1F"
+check(at(OLDALE, 13, 3) and at(OLDALE, 13, 4).left == 2, "a Center's, with the menu on the other side")
+check(not at(OLDALE, 13, 2) and not at(OLDALE, 12, 3), "not the bedside table nor the rug")
+check(at(MAUVILLE, 0, 4) and at(MAUVILLE, 0, 4).left == nil, "against the other wall, the usual menu")
 
 -- A small engine: what it shows goes to `shown`, and the menu waits for
 -- `answer(index)`.
@@ -31,7 +43,7 @@ local engine = {
   Choice = { multi = function(labels, _, done) show(table.concat(labels, " ")); answer = done end },
   Fade = { MODE = { TO_BLACK = 1, FROM_BLACK = 2 }, begin = function(mode, _, done) show("fade " .. mode); done() end },
 }
-Bed.install(engine, function() return gender end, function(value) show("clock"); hour = value end)
+Bed.install(engine, CenterBeds, function() return gender end, function(value) show("clock"); hour = value end)
 local function press()
   shown, answer, hour = {}, nil, nil
   return engine.Field.interact()

@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Beside A Tale Across the Sea, the windows and lamps of Johto light up too.
+- Every POKéMON CENTER has a bed in a corner, in Hoenn, Kanto, the Sevii Islands and Johto: A on it sleeps until the morning, the day or the night. It does not heal.
+- The first time you come into a POKéMON CENTER, the nurse tells you about the bed.
+- Beside A Tale Across the Sea, the bed of your room in Johto works too.
 
 ## 1.0.0 (2026-12-25)
 

@@ -2,10 +2,10 @@
 --
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_day/tests/drivers/bed.lua
 --
--- Red's inside Emerald, from a checkout of gpicart/adv-across-the-sea beside
+-- Red's inside Emerald, or the one in New Bark Town, from a checkout of gpicart/adv-across-the-sea beside
 -- this one:
 --
---   ADV_REGION=kanto tools/driver.sh ../adv-day/adv_day/tests/drivers/bed.lua ../adv-day/adv_day
+--   ADV_REGION=kanto|johto tools/driver.sh ../adv-day/adv_day/tests/drivers/bed.lua ../adv-day/adv_day
 --
 -- Each player's own bed asks, the neighbour's does not; every answer, B, and
 -- DAY LENGTH on REAL.  Screenshots go to SHOT_DIR.  Prints PASS/FAIL lines
@@ -16,8 +16,11 @@ local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 local JOINED = os.getenv("ADV_REGION") == "kanto"
 local KANTO = JOINED or VERSION == "firered" or VERSION == "leafgreen"
 local PREFIX = not JOINED and ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION] or "FR_"
+local JOHTO = os.getenv("ADV_REGION") == "johto"
+if JOHTO then PREFIX = "JO_" end
 -- { map, cell beside the bed, facing, the player it belongs to }
-local ROOMS = KANTO and { { "PLAYERS_HOUSE_2F", 3, 6, "left" } } or {
+local ROOMS = JOHTO and { { "PLAYERS_HOUSE_2F", 2, 5, "left" } }
+  or KANTO and { { "PLAYERS_HOUSE_2F", 3, 6, "left" } } or {
   { "LITTLEROOT_TOWN_BRENDANS_HOUSE_2F", 2, 5, "left", 0 },
   { "LITTLEROOT_TOWN_MAYS_HOUSE_2F", 6, 5, "right", 1 },
 }

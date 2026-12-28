@@ -1,6 +1,6 @@
--- The bed of the player's room (docs/dev/day-night-plan.md, "The bed"): A
--- on it asks until when to sleep, and the hour moves there.  It does not
--- heal.
+-- The bed of the player's room and those of the POKéMON CENTERS
+-- (docs/dev/day-night-plan.md, "The bed"): A on one asks until when to
+-- sleep, and the hour moves there.  It does not heal.
 local Bed = {}
 
 Bed.QUESTION = "Sleep until when?"
@@ -11,31 +11,39 @@ Bed.CHOICES = {
   { label = "DAY", hour = 10 },
   { label = "NIGHT", hour = 20 },
 }
--- The bed's solid metatile by the map's name without its game's prefix;
+-- The bed's solid metatile by the map's name without its game's prefix, or
+-- its `cells` in Johto's, whose blocks have no number of their own;
 -- `gender` when the room is one player's and not the other's, `left` when
 -- the menu goes on that side.
+local LEFT = 2
 Bed.ROOMS = {
   PLAYERS_HOUSE_2F = { mid = 0x294 },
   LITTLEROOT_TOWN_BRENDANS_HOUSE_2F = { mid = 0x28c, gender = 0 },
-  LITTLEROOT_TOWN_MAYS_HOUSE_2F = { mid = 0x291, gender = 1, left = 2 },
+  LITTLEROOT_TOWN_MAYS_HOUSE_2F = { mid = 0x291, gender = 1, left = LEFT },
+  JO_PLAYERS_HOUSE_2F = { cells = { left = 0, right = 1, top = 4, bottom = 6 } },
 }
 
 local AHEAD = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
 
 local function roomOf(mapId)
-  return Bed.ROOMS[((mapId or ""):gsub("^%u%u_", ""))]
+  return Bed.ROOMS[mapId or ""] or Bed.ROOMS[((mapId or ""):gsub("^%u%u_", ""))]
 end
 
--- The menu's column, where it does not cover the bed; nil for the usual one.
-function Bed.menuLeft(mapId)
-  local room = roomOf(mapId)
-  return room and room.left
+local function isInside(cells, x, y)
+  return x >= cells.left and x <= cells.right and y >= cells.top and y <= cells.bottom
 end
 
--- Whether metatile `mid` of the map is the bed the player sleeps in.
-function Bed.isBed(mapId, mid, gender)
-  local room = roomOf(mapId)
-  return room ~= nil and room.mid == mid and (room.gender or gender) == gender
+-- The bed at a cell of the map, where the player of `gender` sleeps: { left:
+-- the menu's column where it does not cover it, nil for the usual one }, or
+-- nil.  `mid`: the cell's metatile; `centers`: src/CenterBeds.lua.
+function Bed.at(place, gender, centers)
+  if centers.isBed(place.map, place.x, place.y) then
+    return { left = not centers.kindOf(place.map).left and LEFT or nil }
+  end
+  local room = roomOf(place.map)
+  if not room or (room.gender or gender) ~= gender then return nil end
+  local isIt = room.cells and isInside(room.cells, place.x, place.y) or room.mid and room.mid == place.mid
+  return isIt and { left = room.left } or nil
 end
 
 -- The cell the player looks at.
@@ -74,8 +82,9 @@ local function isFree(engine)
 end
 
 -- `engine` has the modules Bed.ask takes and Field, Runtime, Space, Player
--- and Map; `gender()` is the player's, nil to leave the bed as the game's.
-function Bed.install(engine, gender, setHour)
+-- and Map; `centers` is src/CenterBeds.lua; `gender()` is the player's, nil
+-- to leave the beds as the game's.
+function Bed.install(engine, centers, gender, setHour)
   local Field, Map, Player = engine.Field, engine.Map, engine.Player
   local interact = Field.interact
   function Field.interact(...)
@@ -86,8 +95,9 @@ function Bed.install(engine, gender, setHour)
     if not who then return answered end
     local x, y = Bed.ahead(Player)
     local mid = Map.worldMidAt(x, y, Map.currentDef())
-    if not Bed.isBed(Map.current, mid, who) then return answered end
-    Bed.ask(engine, setHour, Bed.menuLeft(Map.current))
+    local bed = Bed.at({ map = Map.current, x = x, y = y, mid = mid }, who, centers)
+    if not bed then return answered end
+    Bed.ask(engine, setHour, bed.left)
     return true
   end
 end
