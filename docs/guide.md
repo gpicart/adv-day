@@ -47,7 +47,7 @@ Every POKéMON CENTER has a bed in a corner, on the ground floor. The nurse tell
 
 A on that bed, or on the one of your own room, asks until when to sleep: MORNING (6:00), DAY (10:00) or NIGHT (20:00). It moves the hour and nothing else: it does not heal. With DAY LENGTH on REAL the beds do nothing.
 
-- In Mauville, Celadon and Goldenrod the bed is on the left; in the other Centers, on the right.
+- In Mauville and Celadon the bed is on the left; in the other Centers, on the right.
 - The hall of Hoenn's POKéMON LEAGUE has none: the Center of Ever Grande does.
 
 ## Espeon and Umbreon
