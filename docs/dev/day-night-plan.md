@@ -90,7 +90,7 @@ The Pokemon Centers have one each, so that it can be done in every town (2026-12
 
 Sleeping heals the party (2026-12-30). There is no machine beside a bed, so src/BedHeal.lua shows it on the dark screen: each Pokemon's own Ball comes down, and they shine to the Center's song, at the Center's pace. The file needs no other of the mod: A Tale Across the Sea has a copy for the beds of its houses.
 
-A night to the next day is a day for the game too (src/Days.lua, 2026-12-30; it replaces, only for sleeping, the first idea that daily events keep to the real date). The mod counts the nights in the save. In Hoenn it moves the engine's clock by whole days (`session.rtcSkew`, which the save keeps), so the hour of the tides stays; the engine then does its daily work, in a Center on leaving it, as the game does. Other mods ask `exports.now()` for the date, and `exports.sleepUntil(hour)` for beds of their own. Days that go by awake still count by the real date.
+A night to the next day is a day for the game too (src/Days.lua, 2026-12-30; it replaces, only for sleeping, the first idea that daily events keep to the real date). The mod counts the nights in the save, at most one for each real day (no week of berries in a minute); a further one moves only the hour. In Hoenn it moves the engine's clock by whole days (`session.rtcSkew`, which the save keeps), so the hour of the tides stays; the engine then does its daily work, in a Center on leaving it, as the game does. Other mods ask `exports.now()` for the date, and `exports.sleepUntil(hour)` for beds of their own. Days that go by awake still count by the real date.
 
 ## Espeon and Umbreon (adv_day)
 

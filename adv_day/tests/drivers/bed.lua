@@ -145,7 +145,8 @@ return function(game)
     local store, hoenn = require("src.core.game3.scripting.space").store, Rtc.enabled(session)
     local gift = hoenn and Constants.of(Constants.versionOf(session)):require("flags", "DAILY_FLAGS_START") + 1
     if hoenn then require("src.core.game3.time_events").init(session) end
-    local function night(answer, isTomorrow)
+    -- `counts`: whether it is a day for the game, once a real day.
+    local function night(answer, counts)
       if hoenn then
         Flags.setFlag(store, nil, gift, true)
         Trees.plant(1, 1, 1, true, session)
@@ -153,15 +154,19 @@ return function(game)
       local before, hours = day.now(), hoenn and Rtc.calcLocalTime(session).hours
       sleep(answer)
       local passed = day.now() - before
-      check(math.abs(passed - (isTomorrow and 86400 or 0)) < 60, "the date is " .. passed .. " s on")
+      check(math.abs(passed - (counts and 86400 or 0)) < 60, "the date is " .. passed .. " s on")
       if not hoenn then return end
-      check((Flags.getFlag(store, nil, gift) == true) ~= isTomorrow, "the day's flags")
-      check((Trees.get(session, 1).stage > 1) == isTomorrow, "the berry tree: stage " .. Trees.get(session, 1).stage)
+      check((Flags.getFlag(store, nil, gift) == true) ~= counts, "the day's flags")
+      check((Trees.get(session, 1).stage > 1) == counts, "the berry tree: stage " .. Trees.get(session, 1).stage)
       check((Rtc.calcLocalTime(session).hours - hours) % 24 <= 1, "the hour of the wall clock stays")
     end
     night(ANSWERS[3], false)
+    -- The rooms' nights spent today's: as on the next real day, once.
+    local Days = require("mods.adv_day.src.Days")
+    local isSpent = Days.isSpent
+    function Days.isSpent() Days.isSpent = isSpent; return false end
     night(ANSWERS[1], true)
-    night(ANSWERS[2], true)
+    night(ANSWERS[2], false)
   end
 
   local function run()

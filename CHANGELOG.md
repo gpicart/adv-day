@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Sleeping heals your POKéMON: their Balls shine in the dark to the POKéMON CENTER's song.
-- If the hour you choose has gone by, you wake up the next day, and the game says so. What happens once a day comes round again: berries grow, daily gifts, the lottery.
+- If the hour you choose has gone by, you wake up the next day, and the game says so. What happens once a day comes round again: berries grow, daily gifts, the lottery. Sleeping brings one such day for each real one.
 
 ## 1.1.0 (2026-12-28)
 
