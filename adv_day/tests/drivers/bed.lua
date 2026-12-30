@@ -7,8 +7,9 @@
 --
 --   ADV_REGION=kanto|johto tools/driver.sh ../adv-day/adv_day/tests/drivers/bed.lua ../adv-day/adv_day
 --
--- Each player's own bed asks, the neighbour's does not; every answer, B, and
--- DAY LENGTH on REAL.  Screenshots go to SHOT_DIR.  Prints PASS/FAIL lines
+-- Each player's own bed asks, the neighbour's does not; every answer, with
+-- nobody in the party and with a hurt one, which wakes up healed; B, and DAY
+-- LENGTH on REAL.  Screenshots go to SHOT_DIR.  Prints PASS/FAIL lines
 -- and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
@@ -24,8 +25,13 @@ local ROOMS = JOHTO and { { "PLAYERS_HOUSE_2F", 2, 5, "left" } }
   { "LITTLEROOT_TOWN_BRENDANS_HOUSE_2F", 2, 5, "left", 0 },
   { "LITTLEROOT_TOWN_MAYS_HOUSE_2F", 6, 5, "right", 1 },
 }
--- { times down, the hour it leaves }
-local ANSWERS = { { 0, 6 }, { 1, 10 }, { 2, 20 }, { 3, 13 } }
+-- { times down, the hour it leaves, what is said }: at 13:00 the morning and
+-- the day have gone by.
+local ANSWERS = {
+  { 0, 6, "You woke up the next day at 6:00." }, { 1, 10, "You woke up the next day at 10:00." },
+  { 2, 20, "You woke up at 20:00." }, { 3, 13 },
+}
+local PARTY = { "TORCHIC", "ZUBAT", "PIKACHU", "MARILL", "RALTS", "WAILMER" }
 
 return function(game)
   local fails, checks = 0, 0
@@ -45,7 +51,7 @@ return function(game)
   end
   local function press(key) U.tap(game, key); U.wait(6) end
 
-  local Runtime, Choice, day, session
+  local Runtime, Choice, day, session, said
   local function free() return not Runtime.uiBusy() end
 
   local function goTo(room)
@@ -69,12 +75,40 @@ return function(game)
     return Choice.isOpen()
   end
 
+  -- Six, each in another Ball, hurt, poisoned and with no PP.
+  local function fillParty()
+    local Party, Pokemon = require("src.core.game3.party"), require("src.core.game3.pokemon")
+    for i, name in ipairs(PARTY) do
+      Party.giveMon(session, Pokemon.speciesFromName(name), 20)
+      session.party[i].pokeball = i
+    end
+  end
+  local function hurt()
+    for _, mon in ipairs(session.party) do mon.hp, mon.status, mon.pp[1] = 1, 8, 0 end
+  end
+  local function healed()
+    for _, mon in ipairs(session.party) do
+      if mon.hp ~= mon.maxHp or mon.status or mon.pp[1] == 0 then return false end
+    end
+    return true
+  end
+
   local function sleep(answer, shot)
+    hurt()
+    said = nil
     if not check(ask(), "A on the bed asks") then return end
     for _ = 1, answer[1] do press("down") end
     if shot then U.shot(game, SHOTS .. "/" .. VERSION .. "-bed.png"); U.wait(2) end
     press("a")
-    U.wait(120)
+    if answer[3] then
+      if shot and #session.party > 0 then U.wait(270); U.shot(game, SHOTS .. "/" .. VERSION .. "-rest.png") end
+      check(untilTrue(function() return said end), "wakes up")
+      check(said == answer[3] .. (#session.party > 0 and "\nYour POKéMON are rested, too!" or ""), tostring(said))
+      U.wait(60)
+      if shot then U.shot(game, SHOTS .. "/" .. VERSION .. "-woke.png") end
+    end
+    check(#session.party == 0 or healed() == (answer[3] ~= nil), "the party is healed only by sleeping")
+    U.wait(60)
     for _ = 1, 20 do
       if free() then break end
       press("a")
@@ -109,7 +143,13 @@ return function(game)
     untilTrue(function() return Runtime.getSession() and game.phase == "field" end)
     U.wait(120)
     day, session = game.mods.exports.adv_day, Runtime.getSession()
-    for _, room in ipairs(ROOMS) do tryRoom(room) end
+    local Message = require("src.ui.game3.message")
+    local show = Message.show
+    function Message.show(text, ...) said = text ~= "Sleep until when?" and text or nil; return show(text, ...) end
+    for _, room in ipairs(ROOMS) do
+      tryRoom(room)
+      if #session.party == 0 then fillParty(); tryRoom(room) end
+    end
   end
 
   local ok, err = xpcall(run, debug.traceback)

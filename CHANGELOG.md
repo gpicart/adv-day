@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Sleeping heals your POKéMON: their Balls shine in the dark to the POKéMON CENTER's song.
+- If the hour you choose has gone by, you wake up the next day, and the game says so.
+
 ## 1.1.0 (2026-12-28)
 
 - Every POKéMON CENTER has a bed in a corner, in Hoenn, Kanto and the Sevii Islands: A on it sleeps until the morning, the day or the night. It does not heal.

@@ -80,13 +80,15 @@ For other mods, `mod.find("adv_day").exports`:
 
 ## The bed (adv_day)
 
-A on the bed of the player's room: sleep until morning (6:00), day (10:00) or night (20:00), as on Crystal. It does not heal. With REAL the bed stays the game's.
+A on the bed of the player's room: sleep until morning (6:00), day (10:00) or night (20:00), as on Crystal; the next day's, if today's has gone by, which the line on waking up says (the clock keeps no date). With REAL the bed stays the game's.
 
 The Pokemon Centers have one each, so that it can be done in every town (2026-12-28):
 
 - The corner is ours (src/BedArt.lua, src/BedCorner.lua): a bed, a bedside table with a lamp and a rug, in the colours of each region. src/BedBlocks.lua draws it on copies of the blocks that were there and adds them to the set of tiles as the engine reads it; the player's import is not touched. They use palettes 13 to 15, free in both sets, and numbers from 0x600.
 - src/CenterBeds.lua says where, by the shape of the room, and changes the map only where the corner's blocks are the ones it knows. In Mauville, Celadon and Goldenrod it is on the left, because Advance Learn's family stands against the other wall. On One Island the corner is the network machine's: the bed is below it.
 - The nurse explains it once in a save (src/BedNews.lua), on entering by the door, never with REAL. Where another scene begins at the door she waits for the next Center.
+
+Sleeping heals the party (2026-12-30). There is no machine beside a bed, so src/BedHeal.lua shows it on the dark screen: each Pokemon's own Ball comes down, and they shine to the Center's song, at the Center's pace. The file needs no other of the mod: A Tale Across the Sea has a copy for the beds of its houses.
 
 ## Espeon and Umbreon (adv_day)
 

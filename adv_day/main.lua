@@ -19,7 +19,8 @@
 --   * sleeping in the player's bed and in those of the POKéMON CENTERS
 --     (src/Bed.lua), which this mod puts there (src/CenterBeds.lua,
 --     src/BedBlocks.lua, src/BlockSheet.lua, src/BedCorner.lua,
---     src/BedArt.lua), and the nurse who tells of them (src/BedNews.lua).
+--     src/BedArt.lua), the party's rest in them (src/BedHeal.lua), and the
+--     nurse who tells of them (src/BedNews.lua).
 --
 -- Other mods read the hour through `mod.find("adv_day").exports`: hour(),
 -- minute(), part(), isNight() and length().
@@ -27,7 +28,7 @@
 local MODULES = {
   "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour",
   "Lights", "LightMask", "LightPaint", "LightTiles", "KantoLightTiles", "PlayerLight",
-  "EvolutionHour", "Bed", "CenterBeds", "BedBlocks", "BedNews",
+  "EvolutionHour", "Bed", "BedHeal", "CenterBeds", "BedBlocks", "BedNews",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -169,16 +170,36 @@ local function bedsWork(app)
   return app.playing.session() ~= nil and app.option("dayLength") ~= "real"
 end
 
+-- What sleeping does (src/Bed.lua): the hour moves and the party heals.
+-- The screens it takes are asked for then, not at boot.
+local function newNight(app, Party)
+  local night = {}
+  function night.now() return app.clock:seconds() end
+  function night.setHour(hour) app.clock:setTime(hour, 0) end
+  function night.party() return app.playing.session().party or {} end
+  function night.rest(party, done)
+    local function wake() Party.healAll(party); done() end
+    local screens = engineParts({
+      Stack = "ui.game3.stack", Audio = "core.game3.audio",
+      BattleUi = "core.game3.battle.ui", SummaryMenu = "ui.game3.summary_menu",
+    })
+    if not screens then return wake() end
+    app.m.BedHeal.open(screens, party, wake)
+  end
+  return night
+end
+
 local function installBed(app)
   local parts = engineParts({
     Field = "core.game3.field", Map = "core.game3.map", Player = "core.game3.player",
     Runtime = "core.game3.runtime", Space = "core.game3.scripting.space",
     Message = "ui.game3.message", Choice = "ui.game3.choice", Fade = "ui.game3.fade",
+    Party = "core.game3.party",
   })
   if not parts then return end
   app.m.Bed.install(parts, app.m.CenterBeds, function()
     return bedsWork(app) and (app.playing.session().gender or 0) or nil
-  end, function(hour) app.clock:setTime(hour, 0) end)
+  end, newNight(app, parts.Party))
 end
 
 local function installCenterBeds(app)
