@@ -67,14 +67,14 @@ end
 
 -- The dark, the party's rest in it, the new hour, and the light with a line
 -- that says it: the colours do not show inside a house.
-local function sleep(ui, night, hour)
+local function sleep(ui, night, hour, done)
   local Fade, party = ui.Fade, night.party()
   local isTomorrow = Bed.isTomorrow(night.now(), hour)
   local words = Bed.words(isTomorrow, hour, #party > 0)
   Fade.begin(Fade.MODE.TO_BLACK, 2, function()
     night.rest(party, function()
       night.wake(hour, isTomorrow)
-      Fade.begin(Fade.MODE.FROM_BLACK, 2, function() ui.Message.show(words) end)
+      Fade.begin(Fade.MODE.FROM_BLACK, 2, function() ui.Message.show(words, { done = done }) end)
     end)
   end)
 end
@@ -82,8 +82,10 @@ end
 -- The question.  `ui` has the engine's Message, Choice and Fade; `night` is
 -- what sleeping takes: now(), the second of the day; party();
 -- rest(party, done), which heals it; and wake(hour, isTomorrow),
--- which moves the time.
-function Bed.ask(ui, night, left)
+-- which moves the time.  `done(hasSlept)`, if any, is called when all of it is
+-- over.
+function Bed.ask(ui, night, left, done)
+  done = done or function() end
   local labels = {}
   for i, choice in ipairs(Bed.CHOICES) do labels[i] = choice.label end
   labels[#labels + 1] = Bed.CANCEL
@@ -91,9 +93,14 @@ function Bed.ask(ui, night, left)
   ui.Choice.multi(labels, 0, function(index)
     ui.Message.closeStay()
     local choice = Bed.CHOICES[index + 1]
-    if choice then sleep(ui, night, choice.hour) end
+    if not choice then return done(false) end
+    sleep(ui, night, choice.hour, function() done(true) end)
   end, { left = left or 19, top = 5, maxRight = 29 })
 end
+
+-- The menu's column for a bed that the player of `facing` looks at, where it
+-- does not cover it.
+function Bed.menuFor(facing) return facing == "right" and LEFT or nil end
 
 -- Whether the player stands free on the map, with nothing else going on.
 local function isFree(engine)
