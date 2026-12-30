@@ -20,15 +20,17 @@
 --     (src/Bed.lua), which this mod puts there (src/CenterBeds.lua,
 --     src/BedBlocks.lua, src/BlockSheet.lua, src/BedCorner.lua,
 --     src/BedArt.lua), the party's rest in them (src/BedHeal.lua), and the
---     nurse who tells of them (src/BedNews.lua).
+--     nurse who tells of them (src/BedNews.lua); a night's sleep to the next
+--     day moves what the games do once a day (src/Days.lua).
 --
 -- Other mods read the hour through `mod.find("adv_day").exports`: hour(),
--- minute(), part(), isNight() and length().
+-- minute(), part(), isNight() and length(); now(), as os.time, for what
+-- happens once a day; and sleepUntil(hour), for a bed of their own.
 
 local MODULES = {
   "Settings", "OptionsPage", "Parts", "Clock", "RealClock", "Tint", "Sky", "StartHour",
   "Lights", "LightMask", "LightPaint", "LightTiles", "KantoLightTiles", "PlayerLight",
-  "EvolutionHour", "Bed", "BedHeal", "CenterBeds", "BedBlocks", "BedNews",
+  "EvolutionHour", "Bed", "BedHeal", "Days", "CenterBeds", "BedBlocks", "BedNews",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -75,6 +77,8 @@ local function newApp(mod)
   app.clock = m.Clock.new(mod.save,
     function() return app.option("dayLength") end,
     function() return m.RealClock.seconds(Rtc, app.playing.session()) end)
+  app.days = m.Days.new(mod.save, engineParts({ Rtc = "core.game3.rtc", TimeEvents = "core.game3.time_events" }),
+    app.playing.session, os.time)
   return app
 end
 
@@ -170,21 +174,27 @@ local function bedsWork(app)
   return app.playing.session() ~= nil and app.option("dayLength") ~= "real"
 end
 
+-- Waking up at `hour`, today or tomorrow.
+local function wake(app, hour, isTomorrow)
+  app.clock:setTime(hour, 0)
+  if isTomorrow then app.days:pass() end
+end
+
 -- What sleeping does (src/Bed.lua): the hour moves and the party heals.
 -- The screens it takes are asked for then, not at boot.
 local function newNight(app, Party)
   local night = {}
   function night.now() return app.clock:seconds() end
-  function night.setHour(hour) app.clock:setTime(hour, 0) end
+  function night.wake(hour, isTomorrow) wake(app, hour, isTomorrow) end
   function night.party() return app.playing.session().party or {} end
   function night.rest(party, done)
-    local function wake() Party.healAll(party); done() end
+    local function healed() Party.healAll(party); done() end
     local screens = engineParts({
       Stack = "ui.game3.stack", Audio = "core.game3.audio",
       BattleUi = "core.game3.battle.ui", SummaryMenu = "ui.game3.summary_menu",
     })
-    if not screens then return wake() end
-    app.m.BedHeal.open(screens, party, wake)
+    if not screens then return healed() end
+    app.m.BedHeal.open(screens, party, healed)
   end
   return night
 end
@@ -272,6 +282,15 @@ local function exportClock(exports, app)
   exports.part = whilePlaying(function() return Parts.at(clock:hour()) end)
   exports.isNight = whilePlaying(function() return Parts.at(clock:hour()) == "night" end)
   exports.setTime = whilePlaying(function(hour, minute) return clock:setTime(hour, minute) end)
+  exports.now = whilePlaying(function() return app.days:now() end)
+  -- For another mod's bed: the hour moves there, and the day where it has
+  -- gone by; whether it did.  Nil on REAL, when nobody can.
+  exports.sleepUntil = whilePlaying(function(hour)
+    if not bedsWork(app) then return nil end
+    local isTomorrow = app.m.Bed.isTomorrow(clock:seconds(), hour)
+    wake(app, hour, isTomorrow)
+    return isTomorrow
+  end)
   exports.length = function() return tonumber(app.option("dayLength")) or "real" end
 end
 

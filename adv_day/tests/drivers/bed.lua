@@ -136,6 +136,34 @@ return function(game)
     day.setOption("dayLength", "72")
   end
 
+  -- What the game does once a day comes round on waking up tomorrow, and not
+  -- on waking up today.  In Hoenn, a flag of the day and a berry tree.
+  local function tryDay(room)
+    goTo(room)
+    local Rtc, Flags = require("src.core.game3.rtc"), require("src.core.game3.scripting.flags")
+    local Constants, Trees = require("src.core.game3.constants"), require("src.core.game3.rse.berry_trees")
+    local store, hoenn = require("src.core.game3.scripting.space").store, Rtc.enabled(session)
+    local gift = hoenn and Constants.of(Constants.versionOf(session)):require("flags", "DAILY_FLAGS_START") + 1
+    if hoenn then require("src.core.game3.time_events").init(session) end
+    local function night(answer, isTomorrow)
+      if hoenn then
+        Flags.setFlag(store, nil, gift, true)
+        Trees.plant(1, 1, 1, true, session)
+      end
+      local before, hours = day.now(), hoenn and Rtc.calcLocalTime(session).hours
+      sleep(answer)
+      local passed = day.now() - before
+      check(math.abs(passed - (isTomorrow and 86400 or 0)) < 60, "the date is " .. passed .. " s on")
+      if not hoenn then return end
+      check((Flags.getFlag(store, nil, gift) == true) ~= isTomorrow, "the day's flags")
+      check((Trees.get(session, 1).stage > 1) == isTomorrow, "the berry tree: stage " .. Trees.get(session, 1).stage)
+      check((Rtc.calcLocalTime(session).hours - hours) % 24 <= 1, "the hour of the wall clock stays")
+    end
+    night(ANSWERS[3], false)
+    night(ANSWERS[1], true)
+    night(ANSWERS[2], true)
+  end
+
   local function run()
     Runtime, Choice = require("src.core.game3.runtime"), require("src.ui.game3.choice")
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
@@ -150,6 +178,8 @@ return function(game)
       tryRoom(room)
       if #session.party == 0 then fillParty(); tryRoom(room) end
     end
+    session.gender = ROOMS[1][5] or 0
+    tryDay(ROOMS[1])
   end
 
   local ok, err = xpcall(run, debug.traceback)

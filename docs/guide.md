@@ -20,7 +20,7 @@ OPTIONS has an ADVANCE DAY page, after BATTLE OPTIONS. Its values belong to the 
 - A new game starts at 10:00. A save from before the mod starts at the real hour.
 - The START menu shows the hour.
 - REAL is the game's own clock in Ruby, Sapphire and Emerald (the one on the wall of your room), and the computer's in FireRed and LeafGreen, which have none.
-- Berries, tides and the daily events of Ruby, Sapphire and Emerald stay on the game's own clock. So, unless DAY LENGTH is REAL, the clock on the wall shows their hour and not the sky's.
+- Berries, tides and the daily events of Ruby, Sapphire and Emerald stay on the game's own clock, which only sleeping to the next day moves, by a whole day. So, unless DAY LENGTH is REAL, the clock on the wall shows their hour and not the sky's.
 
 ## The colours
 
@@ -45,7 +45,7 @@ MY LIGHT is the one you carry, in the five games and at the same hours: GLOW lig
 
 Every POKéMON CENTER has a bed in a corner, on the ground floor. The nurse tells you about it the first time you come into one, unless DAY LENGTH is on REAL.
 
-A on that bed, or on the one of your own room, asks until when to sleep: MORNING (6:00), DAY (10:00) or NIGHT (20:00). If that hour has gone by, you wake up the next day. Your Pokemon wake up healed, as at the nurse's. Only the sky's clock moves: berries and the game's daily events keep their own. With DAY LENGTH on REAL the beds do nothing.
+A on that bed, or on the one of your own room, asks until when to sleep: MORNING (6:00), DAY (10:00) or NIGHT (20:00). If that hour has gone by, you wake up the next day. Your Pokemon wake up healed, as at the nurse's. The next day is a new one for the game too: in Hoenn berries grow a day, and daily gifts, the lottery and the rest come round again. With DAY LENGTH on REAL the beds do nothing.
 
 - In Mauville and Celadon the bed is on the left; in the other Centers, on the right.
 - The hall of Hoenn's POKéMON LEAGUE has none: the Center of Ever Grande does.

@@ -55,10 +55,13 @@ function Bed.ahead(player)
   return player.cellX + step[1], player.cellY + step[2]
 end
 
--- What is said on waking up: `now` is the second of the day one goes to sleep
--- at, `hour` the one asked for; `healed` with somebody in the party.
-function Bed.words(now, hour, healed)
-  local woke = now >= hour * 3600 and Bed.WOKE_NEXT_DAY or Bed.WOKE
+-- Whether the hour asked for is tomorrow's, `now` being the second of the day
+-- one goes to sleep at.
+function Bed.isTomorrow(now, hour) return now >= hour * 3600 end
+
+-- What is said on waking up; `healed` with somebody in the party.
+function Bed.words(isTomorrow, hour, healed)
+  local woke = isTomorrow and Bed.WOKE_NEXT_DAY or Bed.WOKE
   return woke:format(hour) .. (healed and Bed.HEALED or "")
 end
 
@@ -66,10 +69,11 @@ end
 -- that says it: the colours do not show inside a house.
 local function sleep(ui, night, hour)
   local Fade, party = ui.Fade, night.party()
-  local words = Bed.words(night.now(), hour, #party > 0)
+  local isTomorrow = Bed.isTomorrow(night.now(), hour)
+  local words = Bed.words(isTomorrow, hour, #party > 0)
   Fade.begin(Fade.MODE.TO_BLACK, 2, function()
     night.rest(party, function()
-      night.setHour(hour)
+      night.wake(hour, isTomorrow)
       Fade.begin(Fade.MODE.FROM_BLACK, 2, function() ui.Message.show(words) end)
     end)
   end)
@@ -77,7 +81,8 @@ end
 
 -- The question.  `ui` has the engine's Message, Choice and Fade; `night` is
 -- what sleeping takes: now(), the second of the day; party();
--- rest(party, done), which heals it; and setHour(hour).
+-- rest(party, done), which heals it; and wake(hour, isTomorrow),
+-- which moves the time.
 function Bed.ask(ui, night, left)
   local labels = {}
   for i, choice in ipairs(Bed.CHOICES) do labels[i] = choice.label end
