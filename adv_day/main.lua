@@ -207,9 +207,11 @@ local function installBed(app)
     Party = "core.game3.party",
   })
   if not parts then return end
+  local night = newNight(app, parts.Party)
   app.m.Bed.install(parts, app.m.CenterBeds, function()
     return bedsWork(app) and (app.playing.session().gender or 0) or nil
-  end, newNight(app, parts.Party))
+  end, night)
+  function app.askBed(done) app.m.Bed.ask(parts, night, app.m.Bed.menuFor(parts.Player.facing), done) end
 end
 
 local function installCenterBeds(app)
@@ -290,6 +292,14 @@ local function exportClock(exports, app)
     local isTomorrow = app.m.Bed.isTomorrow(clock:seconds(), hour)
     wake(app, hour, isTomorrow)
     return isTomorrow
+  end)
+  -- The question of the beds, for another mod's: all of it, as in the
+  -- player's room.  Whether it was asked; if so, `done(hasSlept)` tells when it
+  -- is over.
+  exports.askBed = whilePlaying(function(done)
+    if not app.askBed or not bedsWork(app) then return false end
+    app.askBed(done)
+    return true
   end)
   exports.length = function() return tonumber(app.option("dayLength")) or "real" end
 end

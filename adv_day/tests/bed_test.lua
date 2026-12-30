@@ -84,6 +84,19 @@ end
 local function silent(what)
   check(press() == answered and #shown == 0, what)
 end
+-- For another mod's bed.
+local slept, told
+engine.Message.show = function(text, opts) show(text); told = opts and opts.done end
+Bed.ask(engine, night, nil, function(value) slept = value end)
+answer(2)
+check(slept == nil and told, "not over while the line is read")
+told()
+check(slept == true and hour == 20, "and then it says that one slept")
+Bed.ask(engine, night, nil, function(value) slept = value end)
+answer(127)
+check(slept == false, "or that one did not")
+check(Bed.menuFor("right") == 2 and Bed.menuFor("left") == nil, "the menu goes away from the bed")
+
 answered = true
 silent("what the game answers goes first")
 answered = false
