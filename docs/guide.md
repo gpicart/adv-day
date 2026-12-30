@@ -45,7 +45,7 @@ MY LIGHT is the one you carry, in the five games and at the same hours: GLOW lig
 
 Every POKéMON CENTER has a bed in a corner, on the ground floor. The nurse tells you about it the first time you come into one, unless DAY LENGTH is on REAL.
 
-A on that bed, or on the one of your own room, asks until when to sleep: MORNING (6:00), DAY (10:00) or NIGHT (20:00). It moves the hour and nothing else: it does not heal. With DAY LENGTH on REAL the beds do nothing.
+A on that bed, or on the one of your own room, asks until when to sleep: MORNING (6:00), DAY (10:00) or NIGHT (20:00). If that hour has gone by, you wake up the next day. Your Pokemon wake up healed, as at the nurse's. Only the sky's clock moves: berries and the game's daily events keep their own. With DAY LENGTH on REAL the beds do nothing.
 
 - In Mauville and Celadon the bed is on the left; in the other Centers, on the right.
 - The hall of Hoenn's POKéMON LEAGUE has none: the Center of Ever Grande does.

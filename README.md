@@ -12,7 +12,7 @@ Adds a day and night cycle to Ruby, Sapphire, Emerald, FireRed and LeafGreen.
 - Windows, glass doors and street lamps light up at night.
 - You can carry a light at night: a soft glow or a torch that points where you look.
 - A day lasts 24 minutes, 72 minutes or 3 hours of play, or follows the real clock. The START menu shows the time.
-- Every Pokemon Center has a bed. Sleep there, or in your own room, to change the time.
+- Every Pokemon Center has a bed. Sleep there, or in your own room, to change the time and heal your Pokemon.
 - Eevee evolves into Espeon by day and Umbreon at night, in FireRed and LeafGreen too.
 - With [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md), some Pokemon appear more at night and others by day.
 

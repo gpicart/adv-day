@@ -43,7 +43,14 @@ local engine = {
   Choice = { multi = function(labels, _, done) show(table.concat(labels, " ")); answer = done end },
   Fade = { MODE = { TO_BLACK = 1, FROM_BLACK = 2 }, begin = function(mode, _, done) show("fade " .. mode); done() end },
 }
-Bed.install(engine, CenterBeds, function() return gender end, function(value) show("clock"); hour = value end)
+local seconds, party = 7 * 3600, { {} }
+local night = {
+  now = function() return seconds end,
+  party = function() return party end,
+  rest = function(mons, done) show("rest " .. #mons); done() end,
+  setHour = function(value) show("clock"); hour = value end,
+}
+Bed.install(engine, CenterBeds, function() return gender end, night)
 local function press()
   shown, answer, hour = {}, nil, nil
   return engine.Field.interact()
@@ -52,7 +59,22 @@ end
 check(press() == true and shown[1] == Bed.QUESTION and shown[2] == "MORNING DAY NIGHT CANCEL", "A on the bed asks")
 answer(2)
 check(hour == 20, "NIGHT: 20:00")
-check(table.concat(shown, "|", 3) == "closed|fade 1|clock|fade 2|You woke up at 20:00.", "the hour moves in the dark")
+check(table.concat(shown, "|", 3) == "closed|fade 1|rest 1|clock|fade 2|You woke up at 20:00." .. Bed.HEALED,
+  "the party rests and the hour moves in the dark")
+press()
+answer(0)
+check(hour == 6 and shown[#shown] == "You woke up the next day at 6:00." .. Bed.HEALED, "MORNING at 7:00 is tomorrow's")
+party = {}
+press()
+answer(1)
+check(shown[#shown] == "You woke up at 10:00.", "with nobody in the party, only the hour")
+
+-- { hour now, hour asked for, whether it is the next day's }
+for _, case in ipairs({ { 5.99, 6, false }, { 6, 6, true }, { 7, 6, true }, { 9, 10, false }, { 13, 10, true },
+  { 19.5, 20, false }, { 23, 20, true }, { 23, 6, true }, { 2, 20, false } }) do
+  local nextDay = Bed.words(case[1] * 3600, case[2], false) == Bed.WOKE_NEXT_DAY:format(case[2])
+  check(nextDay == case[3], ("from %.2f to %d:00"):format(case[1], case[2]))
+end
 for index, name in pairs({ [3] = "CANCEL", [127] = "B" }) do
   press()
   answer(index)

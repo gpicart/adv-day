@@ -18,7 +18,7 @@ function BedNews.text(side)
   return ("Hello! Our POKéMON CENTERS have a\nbed for TRAINERS now.\\p"
     .. "It's in the corner on the %s.\nLie down whenever you like, and\\l"
     .. "sleep until the morning, the day\\lor the night.\\p"
-    .. "To heal your POKéMON, come and\nsee me, as always!"):format(side)
+    .. "Your POKéMON will wake up as\nhealthy as if you had seen me!"):format(side)
 end
 
 local function script()

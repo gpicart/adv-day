@@ -1,11 +1,14 @@
 -- The bed of the player's room and those of the POKéMON CENTERS
 -- (docs/dev/day-night-plan.md, "The bed"): A on one asks until when to
--- sleep, and the hour moves there.  It does not heal.
+-- sleep, and the hour moves there, on the next day if today's has gone by.
+-- The party wakes up healed (src/BedHeal.lua).
 local Bed = {}
 
 Bed.QUESTION = "Sleep until when?"
 Bed.CANCEL = "CANCEL"
 Bed.WOKE = "You woke up at %d:00."
+Bed.WOKE_NEXT_DAY = "You woke up the next day at %d:00."
+Bed.HEALED = "\nYour POKéMON are rested, too!"
 Bed.CHOICES = {
   { label = "MORNING", hour = 6 },
   { label = "DAY", hour = 10 },
@@ -52,25 +55,38 @@ function Bed.ahead(player)
   return player.cellX + step[1], player.cellY + step[2]
 end
 
--- The question, then the dark, the new hour and a line that says it: the
--- colours do not show inside a house.  `ui` has the engine's Message, Choice
--- and Fade; `setHour` moves the clock.
-function Bed.ask(ui, setHour, left)
+-- What is said on waking up: `now` is the second of the day one goes to sleep
+-- at, `hour` the one asked for; `healed` with somebody in the party.
+function Bed.words(now, hour, healed)
+  local woke = now >= hour * 3600 and Bed.WOKE_NEXT_DAY or Bed.WOKE
+  return woke:format(hour) .. (healed and Bed.HEALED or "")
+end
+
+-- The dark, the party's rest in it, the new hour, and the light with a line
+-- that says it: the colours do not show inside a house.
+local function sleep(ui, night, hour)
+  local Fade, party = ui.Fade, night.party()
+  local words = Bed.words(night.now(), hour, #party > 0)
+  Fade.begin(Fade.MODE.TO_BLACK, 2, function()
+    night.rest(party, function()
+      night.setHour(hour)
+      Fade.begin(Fade.MODE.FROM_BLACK, 2, function() ui.Message.show(words) end)
+    end)
+  end)
+end
+
+-- The question.  `ui` has the engine's Message, Choice and Fade; `night` is
+-- what sleeping takes: now(), the second of the day; party();
+-- rest(party, done), which heals it; and setHour(hour).
+function Bed.ask(ui, night, left)
   local labels = {}
   for i, choice in ipairs(Bed.CHOICES) do labels[i] = choice.label end
   labels[#labels + 1] = Bed.CANCEL
-  local function sleep(choice)
-    local Fade = ui.Fade
-    Fade.begin(Fade.MODE.TO_BLACK, 2, function()
-      setHour(choice.hour)
-      Fade.begin(Fade.MODE.FROM_BLACK, 2, function() ui.Message.show(Bed.WOKE:format(choice.hour)) end)
-    end)
-  end
   ui.Message.showStay(Bed.QUESTION, { speed = 0 })
   ui.Choice.multi(labels, 0, function(index)
     ui.Message.closeStay()
     local choice = Bed.CHOICES[index + 1]
-    if choice then sleep(choice) end
+    if choice then sleep(ui, night, choice.hour) end
   end, { left = left or 19, top = 5, maxRight = 29 })
 end
 
@@ -83,8 +99,8 @@ end
 
 -- `engine` has the modules Bed.ask takes and Field, Runtime, Space, Player
 -- and Map; `centers` is src/CenterBeds.lua; `gender()` is the player's, nil
--- to leave the beds as the game's.
-function Bed.install(engine, centers, gender, setHour)
+-- to leave the beds as the game's; `night` as Bed.ask takes it.
+function Bed.install(engine, centers, gender, night)
   local Field, Map, Player = engine.Field, engine.Map, engine.Player
   local interact = Field.interact
   function Field.interact(...)
@@ -97,7 +113,7 @@ function Bed.install(engine, centers, gender, setHour)
     local mid = Map.worldMidAt(x, y, Map.currentDef())
     local bed = Bed.at({ map = Map.current, x = x, y = y, mid = mid }, who, centers)
     if not bed then return answered end
-    Bed.ask(engine, setHour, bed.left)
+    Bed.ask(engine, night, bed.left)
     return true
   end
 end
