@@ -37,7 +37,7 @@ With LIGHTS on, the windows, the glass doors and the street lamps of the towns a
 - They need COLORS on: over a map that stays in its day colours there is no night to light.
 - Whoever stands in front of a window covers it, and so do trees and roofs.
 - In Kanto, Cinnabar's mansion and the Power Plant stay dark.
-- With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto and Hoenn in one game, both regions light up, and the beds of the rooms in Pallet and New Bark, and those of the houses you buy, ask too.
+- With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto, Hoenn and Johto in one game, the three regions light up, and the beds of your rooms in them, and those of the houses you buy, ask too.
 
 MY LIGHT is the one you carry, in the five games and at the same hours: GLOW lights the ground round you, TORCH what is ahead of you. It needs COLORS on, not LIGHTS.
 
@@ -47,7 +47,7 @@ Every POKéMON CENTER has a bed in a corner, on the ground floor. The nurse tell
 
 A on that bed, or on the one of your own room, asks until when to sleep: MORNING (6:00), DAY (10:00) or NIGHT (20:00). If that hour has gone by, you wake up the next day. Your Pokemon wake up healed, as at the nurse's. The next day is a new one for the game too: in Hoenn berries grow a day, and daily gifts, the lottery and the rest come round again. That happens once for each real day: if you sleep to the next day again before midnight, only the hour changes and your Pokemon are healed. With DAY LENGTH on REAL the beds do nothing.
 
-- In Mauville and Celadon the bed is on the left; in the other Centers, on the right.
+- In Mauville, Celadon and Goldenrod the bed is on the left; in the other Centers, on the right.
 - The hall of Hoenn's POKéMON LEAGUE has none: the Center of Ever Grande does.
 
 ## Espeon and Umbreon
