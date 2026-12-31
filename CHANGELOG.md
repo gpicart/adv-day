@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-12-31)
 
 - Sleeping heals your POKéMON: their Balls shine in the dark to the POKéMON CENTER's song.
 - If the hour you choose has gone by, you wake up the next day, and the game says so. What happens once a day comes round again: berries grow, daily gifts, the lottery. Sleeping brings one such day for each real one.
 - With A Tale Across the Sea, the beds of the houses you buy ask until when to sleep too.
+- Beside A Tale Across the Sea 0.12.0, Johto's windows and lamps light up at night, and the bed of your room there and those of its POKéMON CENTERS work too.
 
 ## 1.1.0 (2026-12-28)
 
